@@ -1,0 +1,3149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>தமிழ்நாடு 2026 | Election Intelligence Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;600;700;900&family=Noto+Sans+Tamil:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #030712;
+      --bg-secondary: #080d1c;
+      --bg-card: rgba(255, 255, 255, 0.04);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --text-primary: #F1F5F9;
+      --text-secondary: #8899AA;
+      --bg-card-solid: #0d1326;
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --dmk: #E63946;
+      --aiadmk: #2EC4B6;
+      --bjp: #FF6B35;
+      --tvk: #A855F7;
+      --pmk: #FACC15;
+      --vck: #60A5FA;
+      --inc: #19A7CE;
+      --others: #94A3B8;
+      --safe: #22C55E;
+      --battle: #EAB308;
+      --upset: #EF4444;
+      --font-head: 'Orbitron', sans-serif;
+      --font-disp: 'Rajdhani', sans-serif;
+      --font-tamil: 'Noto Sans Tamil', sans-serif;
+      --glow-dmk: 0 0 30px rgba(230, 57, 70, 0.4);
+      --glow-blue: 0 0 30px rgba(32, 196, 182, 0.3);
+      --chart-grid: rgba(255, 255, 255, 0.05);
+      --chart-tick: #94A3B8;
+      --loader-bg: #030712;
+      --nav-bg: rgba(3, 7, 18, 0.85);
+      --card-border-glow: rgba(230, 57, 70, 0.08);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #F0F2F5;
+      --bg-secondary: #FFFFFF;
+      --bg-card: rgba(0, 0, 0, 0.03);
+      --glass-border: rgba(0, 0, 0, 0.1);
+      --text-primary: #1A1A2E;
+      --text-secondary: #555770;
+      --bg-card-solid: #FFFFFF;
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.08);
+      --chart-grid: rgba(0, 0, 0, 0.08);
+      --chart-tick: #555770;
+      --loader-bg: #F0F2F5;
+      --nav-bg: rgba(255, 255, 255, 0.85);
+      --card-border-glow: rgba(230, 57, 70, 0.12);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-disp);
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background .4s, color .4s
+    }
+
+    #bg3d {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.7;
+      transition: opacity .4s
+    }
+
+    #app {
+      position: relative;
+      z-index: 1
+    }
+
+    /* SMOOTH ENTRY ANIMATIONS */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -200% 0
+      }
+
+      100% {
+        background-position: 200% 0
+      }
+    }
+
+    @keyframes glowPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px rgba(230, 57, 70, 0.08)
+      }
+
+      50% {
+        box-shadow: 0 0 40px rgba(230, 57, 70, 0.18)
+      }
+    }
+
+    section.active {
+      animation: fadeSlideUp .6s ease-out
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--glass-border);
+      transition: .3s
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .nav-brand .logo-ring {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: conic-gradient(var(--dmk), var(--aiadmk), var(--tvk), var(--bjp), var(--dmk));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin 8s linear infinite
+    }
+
+    .nav-brand .logo-inner {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--bg-primary)
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .nav-title {
+      font-family: var(--font-head);
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      color: var(--text-primary);
+      line-height: 1.1
+    }
+
+    .nav-title span {
+      color: var(--dmk)
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px
+    }
+
+    .nav-tab {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-disp);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: .2s;
+      letter-spacing: 1px
+    }
+
+    .nav-tab:hover,
+    .nav-tab.active {
+      background: rgba(230, 57, 70, 0.15);
+      color: var(--dmk)
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .badge-live {
+      background: linear-gradient(135deg, var(--dmk), #ff6b6b);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-family: var(--font-head);
+      font-size: 0.6rem;
+      letter-spacing: 2px;
+      animation: pulse 2s ease infinite;
+      color: #fff
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.7
+      }
+    }
+
+    .theme-btn,
+    .lang-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: .2s;
+      font-size: 0.85rem
+    }
+
+    .theme-btn:hover,
+    .lang-btn:hover {
+      border-color: var(--dmk);
+      color: var(--dmk);
+      transform: scale(1.08)
+    }
+
+    .lang-btn {
+      font-family: var(--font-tamil);
+      font-size: 0.7rem;
+      letter-spacing: 0;
+      font-weight: 600;
+      width: auto;
+      padding: 0 10px
+    }
+
+    .hamburger {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 100px 24px 60px;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: none
+    }
+
+    section.active {
+      display: block
+    }
+
+    /* HERO BANNER */
+    .hero {
+      background: linear-gradient(135deg, rgba(230, 57, 70, 0.12) 0%, rgba(46, 196, 182, 0.06) 50%, rgba(168, 85, 247, 0.08) 100%);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 60px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 40px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-card)
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(from 0deg, transparent, rgba(230, 57, 70, 0.05), transparent, rgba(46, 196, 182, 0.05), transparent);
+      animation: heroBg 20s linear infinite
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(230, 57, 70, 0.4), rgba(46, 196, 182, 0.3), transparent)
+    }
+
+    @keyframes heroBg {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-head);
+      font-size: 0.7rem;
+      letter-spacing: 6px;
+      color: var(--dmk);
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, var(--dmk), var(--aiadmk), var(--dmk));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4s linear infinite
+    }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 8px
+    }
+
+    .hero-title .tn {
+      background: linear-gradient(135deg, var(--dmk), #ff9999);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .hero-title .yr {
+      background: linear-gradient(135deg, var(--aiadmk), #7efff7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .hero-tamil {
+      font-family: var(--font-tamil);
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      margin-bottom: 40px
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      flex-wrap: wrap
+    }
+
+    .hero-stat {
+      text-align: center;
+      transition: transform .2s
+    }
+
+    .hero-stat:hover {
+      transform: scale(1.08)
+    }
+
+    .hero-stat-num {
+      font-family: var(--font-head);
+      font-size: clamp(2.5rem, 4vw, 4rem);
+      font-weight: 900;
+      line-height: 1
+    }
+
+    .hero-stat-num.red {
+      color: var(--dmk)
+    }
+
+    .hero-stat-num.teal {
+      color: var(--aiadmk)
+    }
+
+    .hero-stat-num.purple {
+      color: var(--tvk)
+    }
+
+    .hero-stat-label {
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+      margin-top: 6px
+    }
+
+    .cd-header {
+      font-family: var(--font-head);
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      color: var(--dmk);
+      margin-bottom: 12px;
+      margin-top: 32px
+    }
+
+    .countdown {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 8px;
+      flex-wrap: wrap
+    }
+
+    .cd-box {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      text-align: center;
+      min-width: 85px;
+      backdrop-filter: blur(12px);
+      transition: transform .2s, box-shadow .3s
+    }
+
+    .cd-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(230, 57, 70, 0.15)
+    }
+
+    .cd-num {
+      font-family: var(--font-head);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--dmk)
+    }
+
+    .cd-lbl {
+      font-size: 0.6rem;
+      letter-spacing: 3px;
+      color: var(--text-secondary);
+      margin-top: 4px
+    }
+
+    .cd-done {
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      letter-spacing: 3px;
+      color: var(--safe);
+      margin-top: 32px;
+      animation: pulse 1.5s ease infinite
+    }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px
+    }
+
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: all .35s cubic-bezier(.4, 0, .2, 1);
+      cursor: default;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-card)
+    }
+
+    .kpi:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--card-border-glow);
+      box-shadow: 0 12px 40px rgba(230, 57, 70, 0.12)
+    }
+
+    .kpi::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: 16px 16px 0 0
+    }
+
+    .kpi::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--card-border-glow), transparent);
+      opacity: 0.5;
+      pointer-events: none
+    }
+
+    .kpi.red::before {
+      background: linear-gradient(90deg, var(--dmk), #ff8888)
+    }
+
+    .kpi.teal::before {
+      background: linear-gradient(90deg, var(--aiadmk), #7efff7)
+    }
+
+    .kpi.purple::before {
+      background: linear-gradient(90deg, var(--tvk), #d4a5ff)
+    }
+
+    .kpi.orange::before {
+      background: linear-gradient(90deg, var(--bjp), #ffaa77)
+    }
+
+    .kpi.yellow::before {
+      background: linear-gradient(90deg, var(--pmk), #ffe066)
+    }
+
+    .kpi.blue::before {
+      background: linear-gradient(90deg, var(--vck), #99ccff)
+    }
+
+    .kpi-icon {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+      opacity: 0.9
+    }
+
+    .kpi-value {
+      font-family: var(--font-head);
+      font-size: 2.4rem;
+      font-weight: 700;
+      line-height: 1
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+      margin-top: 6px
+    }
+
+    .kpi-delta {
+      font-size: 0.75rem;
+      margin-top: 8px;
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px
+    }
+
+    .kpi-delta.up {
+      color: var(--safe);
+      background: rgba(34, 197, 94, 0.1)
+    }
+
+    .kpi-delta.down {
+      color: var(--upset);
+      background: rgba(239, 68, 68, 0.1)
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-card);
+      transition: border-color .3s, box-shadow .3s;
+      position: relative;
+      overflow: hidden
+    }
+
+    .card:hover {
+      border-color: var(--card-border-glow)
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glass-border), transparent)
+    }
+
+    .card-title {
+      font-family: var(--font-head);
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .card-title i {
+      color: var(--dmk)
+    }
+
+    /* CHART GRID */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 300px
+    }
+
+    /* ALLIANCE BAR */
+    .alliance-bar {
+      height: 48px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 16px;
+      position: relative
+    }
+
+    .alliance-segment {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      transition: .5s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden
+    }
+
+    .alliance-segment::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0);
+      transition: .2s
+    }
+
+    .alliance-segment:hover::after {
+      background: rgba(255, 255, 255, 0.1)
+    }
+
+    .alliance-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      cursor: pointer
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%
+    }
+
+    /* SEAT MAP */
+    .map-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px
+    }
+
+    .map-btn {
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-disp);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: .2s;
+      letter-spacing: 1px
+    }
+
+    .map-btn:hover,
+    .map-btn.active {
+      color: var(--text-primary);
+      border-color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05)
+    }
+
+    .seat-grid {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2/1;
+      max-width: 700px;
+      margin: 20px auto;
+      display: block;
+      overflow: visible;
+      padding: 0
+    }
+
+    .seat-cell {
+      position: absolute;
+      width: 2.4%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      transition: all .3s cubic-bezier(.4, 0, .2, 1)
+    }
+
+    .seat-cell:hover {
+      transform: translate(-50%, -50%) scale(2.2);
+      z-index: 10;
+      box-shadow: 0 0 15px currentColor
+    }
+
+    .tooltip {
+      position: fixed;
+      background: rgba(8, 13, 28, 0.95);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      pointer-events: none;
+      z-index: 999;
+      backdrop-filter: blur(16px);
+      max-width: 220px;
+      display: none
+    }
+
+    .tooltip.show {
+      display: block
+    }
+
+    .tt-name {
+      font-family: var(--font-head);
+      font-size: 0.8rem;
+      color: var(--text-primary);
+      margin-bottom: 4px
+    }
+
+    .tt-tamil {
+      font-family: var(--font-tamil);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.72rem;
+      margin-bottom: 3px
+    }
+
+    .tt-label {
+      color: var(--text-secondary)
+    }
+
+    .cat-badge {
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      font-family: var(--font-head)
+    }
+
+    .cat-SAFE {
+      background: rgba(34, 197, 94, 0.2);
+      color: var(--safe)
+    }
+
+    .cat-BATTLE {
+      background: rgba(234, 179, 8, 0.2);
+      color: var(--battle)
+    }
+
+    .cat-UPSET {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--upset)
+    }
+
+    /* EXPLORER */
+    .explorer-controls {
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px
+    }
+
+    .search-input,
+    .filter-select {
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-family: var(--font-disp);
+      font-size: 0.9rem;
+      outline: none;
+      transition: .2s
+    }
+
+    .search-input:focus,
+    .filter-select:focus {
+      border-color: rgba(230, 57, 70, 0.5)
+    }
+
+    .filter-select option {
+      background: var(--bg-secondary)
+    }
+
+    .const-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px
+    }
+
+    .const-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 18px;
+      transition: all .3s cubic-bezier(.4, 0, .2, 1);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-card)
+    }
+
+    .const-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: var(--card-border-glow);
+      box-shadow: 0 12px 35px rgba(230, 57, 70, 0.1)
+    }
+
+    .const-card .party-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px
+    }
+
+    .const-card-name {
+      font-family: var(--font-disp);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 2px
+    }
+
+    .const-card-tamil {
+      font-family: var(--font-tamil);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px
+    }
+
+    .const-card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px
+    }
+
+    .prob-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 8px
+    }
+
+    .prob-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: .5s
+    }
+
+    .pagination {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 24px;
+      flex-wrap: wrap
+    }
+
+    .page-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: var(--font-disp);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: .2s
+    }
+
+    .page-btn:hover,
+    .page-btn.active {
+      background: rgba(230, 57, 70, 0.2);
+      color: var(--dmk);
+      border-color: var(--dmk)
+    }
+
+    /* ANALYTICS */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px
+    }
+
+    @media(max-width:768px) {
+      .analytics-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .tab-strip {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px
+    }
+
+    .tab-pill {
+      padding: 6px 18px;
+      border-radius: 20px;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-disp);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: .2s
+    }
+
+    .tab-pill.active {
+      background: rgba(230, 57, 70, 0.2);
+      color: var(--dmk);
+      border-color: var(--dmk)
+    }
+
+    /* PREDICTION */
+    .pred-grid {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 32px
+    }
+
+    @media(max-width:900px) {
+      .pred-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .slider-group {
+      margin-bottom: 28px
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.85rem
+    }
+
+    .slider-name {
+      color: var(--text-secondary);
+      letter-spacing: 1px
+    }
+
+    .slider-val {
+      font-family: var(--font-head);
+      color: var(--dmk)
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+      transition: .1s
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover {
+      background: var(--dmk)
+    }
+
+    .scenario-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px
+    }
+
+    .scenario {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center
+    }
+
+    .scenario-label {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+      margin-bottom: 8px
+    }
+
+    .scenario-val {
+      font-family: var(--font-head);
+      font-size: 1.6rem;
+      font-weight: 700
+    }
+
+    .scenario.bull .scenario-val {
+      color: var(--safe)
+    }
+
+    .scenario.base .scenario-val {
+      color: var(--dmk)
+    }
+
+    .scenario.bear .scenario-val {
+      color: var(--battle)
+    }
+
+    .majority-bar {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 5px;
+      overflow: visible;
+      position: relative;
+      margin: 20px 0
+    }
+
+    .majority-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: .5s;
+      position: relative
+    }
+
+    .majority-mark {
+      position: absolute;
+      right: 0;
+      top: -16px;
+      font-family: var(--font-head);
+      font-size: 0.65rem;
+      color: var(--battle)
+    }
+
+    .maj-line {
+      position: absolute;
+      top: -8px;
+      bottom: -8px;
+      width: 2px;
+      background: var(--battle);
+      left: 50.4%;
+      border-radius: 2px
+    }
+
+    .maj-lbl {
+      position: absolute;
+      top: -24px;
+      left: 50.4%;
+      transform: translateX(-50%);
+      font-family: var(--font-head);
+      font-size: 0.6rem;
+      color: var(--battle);
+      white-space: nowrap
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px
+    }
+
+    .modal-overlay.open {
+      display: flex
+    }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 700px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: modalIn .3s ease-out;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5)
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    .modal-header {
+      padding: 28px 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: sticky;
+      top: 0;
+      background: var(--bg-secondary);
+      z-index: 1;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--glass-border)
+    }
+
+    .modal-body {
+      padding: 24px 28px 28px
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: .2s
+    }
+
+    .close-btn:hover {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--upset);
+      border-color: var(--upset)
+    }
+
+    .modal-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px
+    }
+
+    .modal-stat {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center
+    }
+
+    .modal-stat-val {
+      font-family: var(--font-head);
+      font-size: 1.2rem;
+      font-weight: 700
+    }
+
+    .modal-stat-lbl {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+      margin-top: 4px
+    }
+
+    .hist-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px
+    }
+
+    .hist-table th,
+    .hist-table td {
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.82rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06)
+    }
+
+    .hist-table th {
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+      font-family: var(--font-head);
+      font-size: 0.7rem
+    }
+
+    .hist-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02)
+    }
+
+    .section-sub {
+      font-family: var(--font-head);
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      color: var(--text-secondary);
+      margin: 20px 0 12px
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 2px
+    }
+
+    /* LOADING */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: var(--loader-bg);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity .5s
+    }
+
+    .loader-ring {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.05);
+      border-top: 3px solid var(--dmk);
+      border-right: 3px solid var(--aiadmk);
+      animation: spin .8s linear infinite;
+      margin-bottom: 20px
+    }
+
+    .loader-text {
+      font-family: var(--font-head);
+      font-size: 0.75rem;
+      letter-spacing: 4px;
+      color: var(--text-secondary)
+    }
+
+    .loader-progress {
+      width: 200px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 1px;
+      margin-top: 12px;
+      overflow: hidden
+    }
+
+    .loader-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--dmk), var(--aiadmk));
+      width: 0;
+      animation: loadFill 1.5s ease forwards
+    }
+
+    @keyframes loadFill {
+      to {
+        width: 100%
+      }
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--glass-border);
+      padding: 48px 24px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      transition: background .4s
+    }
+
+    .footer-inner {
+      max-width: 800px;
+      margin: 0 auto
+    }
+
+    .footer-logo {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, var(--dmk), var(--aiadmk));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px
+    }
+
+    .footer-disc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 16px
+    }
+
+    .footer-badges {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap
+    }
+
+    .footer-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--glass-border);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+      transition: all .2s
+    }
+
+    .footer-badge:hover {
+      border-color: var(--dmk);
+      color: var(--dmk)
+    }
+
+    /* RESPONSIVE */
+    @media(max-width:768px) {
+      nav {
+        padding: 0 12px
+      }
+
+      .nav-tabs {
+        display: none
+      }
+
+      .hamburger {
+        display: flex
+      }
+
+      section {
+        padding: 80px 12px 40px
+      }
+
+      .hero {
+        padding: 30px 16px;
+        border-radius: 16px
+      }
+
+      .hero-stats {
+        gap: 24px
+      }
+
+      .explorer-controls {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .chart-grid {
+        grid-template-columns: 1fr
+      }
+
+      .const-grid {
+        grid-template-columns: 1fr
+      }
+
+      .pred-grid {
+        grid-template-columns: 1fr
+      }
+
+      .badge-live {
+        display: none
+      }
+
+      .card {
+        padding: 18px;
+        border-radius: 16px
+      }
+
+      .kpi {
+        padding: 18px;
+        border-radius: 14px
+      }
+
+      .kpi-value {
+        font-size: 1.8rem
+      }
+
+      .seat-grid {
+        aspect-ratio: 1.8/1;
+        min-height: 220px
+      }
+    }
+
+    .mobile-menu {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 16px;
+      z-index: 99;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2)
+    }
+
+    .mobile-menu.open {
+      display: flex;
+      animation: slideDown .3s ease
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .mobile-menu .nav-tab {
+      width: 100%;
+      text-align: left;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent
+    }
+
+    .mobile-menu .nav-tab:hover {
+      background: rgba(230, 57, 70, 0.1);
+      border-color: rgba(230, 57, 70, 0.2)
+    }
+
+    /* PARTY COLORS */
+    .c-dmk {
+      color: var(--dmk)
+    }
+
+    .c-aiadmk {
+      color: var(--aiadmk)
+    }
+
+    .c-bjp {
+      color: var(--bjp)
+    }
+
+    .c-tvk {
+      color: var(--tvk)
+    }
+
+    .c-pmk {
+      color: var(--pmk)
+    }
+
+    .c-vck {
+      color: var(--vck)
+    }
+
+    .c-inc {
+      color: var(--inc)
+    }
+
+    .c-others {
+      color: var(--others)
+    }
+
+    .bg-dmk {
+      background: var(--dmk)
+    }
+
+    .bg-aiadmk {
+      background: var(--aiadmk)
+    }
+
+    .bg-bjp {
+      background: var(--bjp)
+    }
+
+    .bg-tvk {
+      background: var(--tvk)
+    }
+
+    .bg-pmk {
+      background: var(--pmk)
+    }
+
+    .bg-vck {
+      background: var(--vck)
+    }
+
+    .bg-inc {
+      background: var(--inc)
+    }
+
+    .bg-others {
+      background: var(--others)
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="loader">
+    <div class="loader-ring"></div>
+    <div class="loader-text">INITIALISING ELECTION MATRIX</div>
+    <div class="loader-progress">
+      <div class="loader-fill"></div>
+    </div>
+  </div>
+
+  <canvas id="bg3d"></canvas>
+  <div class="tooltip" id="seatTip"></div>
+
+  <nav>
+    <div class="nav-brand">
+      <div class="logo-ring">
+        <div class="logo-inner"></div>
+      </div>
+      <div class="nav-title">TN<span>2026</span><br>ELECTION INTEL</div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-section="dashboard"><i class="fas fa-chart-pie"></i> DASHBOARD</button>
+      <button class="nav-tab" data-section="seatmap"><i class="fas fa-th"></i> SEAT MAP</button>
+      <button class="nav-tab" data-section="explorer"><i class="fas fa-search"></i> THOGUTHI</button>
+      <button class="nav-tab" data-section="analytics"><i class="fas fa-chart-line"></i> ANALYTICS</button>
+      <button class="nav-tab" data-section="prediction"><i class="fas fa-brain"></i> PREDICTION</button>
+    </div>
+    <div class="nav-right">
+      <span class="badge-live">⚡ LIVE INTEL</span>
+      <button class="lang-btn" id="langBtn" title="தமிழ் / English">தமிழ்</button>
+      <button class="theme-btn" id="themeBtn" title="Toggle theme"><i class="fas fa-moon"></i></button>
+      <button class="hamburger" id="hamburgerBtn"><i class="fas fa-bars"></i></button>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="nav-tab active" data-section="dashboard"><i class="fas fa-chart-pie"></i> DASHBOARD</button>
+    <button class="nav-tab" data-section="seatmap"><i class="fas fa-th"></i> SEAT MAP</button>
+    <button class="nav-tab" data-section="explorer"><i class="fas fa-search"></i> THOGUTHI</button>
+    <button class="nav-tab" data-section="analytics"><i class="fas fa-chart-line"></i> ANALYTICS</button>
+    <button class="nav-tab" data-section="prediction"><i class="fas fa-brain"></i> PREDICTION</button>
+  </div>
+
+  <div id="app">
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="active">
+      <div class="hero">
+        <div class="hero-content">
+          <div class="hero-eyebrow">ASSEMBLY ELECTION INTELLIGENCE</div>
+          <div class="hero-title"><span class="tn">TAMIL NADU</span> <span class="yr">2026</span></div>
+          <div class="hero-tamil">தமிழ்நாடு சட்டமன்றத் தேர்தல் கணிப்பு</div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-num red" data-count="234" data-suffix="">0</div>
+              <div class="hero-stat-label">TOTAL SEATS</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-num teal" data-count="118" data-suffix="">0</div>
+              <div class="hero-stat-label">MAJORITY MARK</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-num purple" data-count="38" data-suffix="">0</div>
+              <div class="hero-stat-label">DISTRICTS</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-num red" data-count="6" data-suffix="+">0</div>
+              <div class="hero-stat-label">MAJOR PARTIES</div>
+            </div>
+          </div>
+          <div class="countdown" id="countdown"></div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi red">
+          <div class="kpi-icon c-dmk"><i class="fas fa-star"></i></div>
+          <div class="kpi-value c-dmk" data-count="124">0</div>
+          <div class="kpi-label">DMK PREDICTED</div>
+          <div class="kpi-delta down">▼ -9 from 2021</div>
+        </div>
+        <div class="kpi teal">
+          <div class="kpi-icon c-aiadmk"><i class="fas fa-shield"></i></div>
+          <div class="kpi-value c-aiadmk" data-count="75">0</div>
+          <div class="kpi-label">AIADMK PREDICTED</div>
+          <div class="kpi-delta up">▲ +9 from 2021</div>
+        </div>
+        <div class="kpi purple">
+          <div class="kpi-icon c-tvk"><i class="fas fa-bolt"></i></div>
+          <div class="kpi-value c-tvk" data-count="32">0</div>
+          <div class="kpi-label">TVK PREDICTED</div>
+          <div class="kpi-delta up">▲ NEW ENTRANT</div>
+        </div>
+        <div class="kpi orange">
+          <div class="kpi-icon c-bjp"><i class="fas fa-fire"></i></div>
+          <div class="kpi-value c-bjp" data-count="1">0</div>
+          <div class="kpi-label">BJP PREDICTED</div>
+          <div class="kpi-delta down">▼ -3 from 2021</div>
+        </div>
+        <div class="kpi yellow">
+          <div class="kpi-icon c-pmk"><i class="fas fa-seedling"></i></div>
+          <div class="kpi-value c-pmk" data-count="7">0</div>
+          <div class="kpi-label">PMK PREDICTED</div>
+          <div class="kpi-delta up">▲ +2 from 2021</div>
+        </div>
+        <div class="kpi blue">
+          <div class="kpi-icon"><i class="fas fa-users"></i></div>
+          <div class="kpi-value" style="color:var(--vck)" data-count="14">0</div>
+          <div class="kpi-label">OTHERS / INC / VCK</div>
+          <div class="kpi-delta down">▼ -5 from 2021</div>
+        </div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="card">
+          <div class="card-title"><i class="fas fa-circle-notch"></i> PROJECTED SEAT DISTRIBUTION</div>
+          <div class="chart-wrap"><canvas id="donutChart"></canvas></div>
+          <div class="alliance-legend" id="donutLegend"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fas fa-layer-group"></i> ALLIANCE STRENGTH</div>
+          <div style="margin-bottom:16px">
+            <div style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:8px;letter-spacing:1px">DMK ALLIANCE
+              vs AIADMK ALLIANCE vs OTHERS</div>
+            <div class="alliance-bar" id="allianceBar"></div>
+            <div class="alliance-legend" id="allianceLegend"></div>
+          </div>
+          <div class="card-title" style="margin-top:20px"><i class="fas fa-vote-yea"></i> VOTE SHARE 2021 vs 2026
+            (PROJECTED)</div>
+          <div class="chart-wrap" style="height:180px"><canvas id="voteShareBar"></canvas></div>
+        </div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="card">
+          <div class="card-title"><i class="fas fa-map-marked-alt"></i> ZONE-WISE SEAT PROJECTION</div>
+          <div class="chart-wrap"><canvas id="zoneChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fas fa-trophy"></i> EXIT POLL AGGREGATOR</div>
+          <div id="exitPolls"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEAT MAP -->
+    <section id="seatmap">
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title"><i class="fas fa-th"></i> INTERACTIVE SEAT MAP — 234 CONSTITUENCIES</div>
+        <div class="map-controls" id="mapControls">
+          <button class="map-btn active" data-filter="ALL">ALL SEATS</button>
+          <button class="map-btn" data-filter="DMK">DMK</button>
+          <button class="map-btn" data-filter="AIADMK">AIADMK</button>
+          <button class="map-btn" data-filter="TVK">TVK</button>
+          <button class="map-btn" data-filter="BJP">BJP</button>
+          <button class="map-btn" data-filter="INC">INC</button>
+          <button class="map-btn" data-filter="BATTLE">⚔ BATTLE</button>
+          <button class="map-btn" data-filter="SAFE">✓ SAFE</button>
+          <button class="map-btn" data-filter="UPSET">⚡ UPSET</button>
+        </div>
+        <div class="seat-grid" id="seatGrid"></div>
+      </div>
+      <div class="chart-grid">
+        <div class="card">
+          <div class="card-title"><i class="fas fa-chart-bar"></i> DISTRICT-WISE DMK SEATS</div>
+          <div class="chart-wrap" style="height:350px"><canvas id="districtChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fas fa-chart-pie"></i> CATEGORY BREAKDOWN</div>
+          <div class="chart-wrap"><canvas id="catChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPLORER -->
+    <section id="explorer">
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title"><i class="fas fa-search"></i> CONSTITUENCY EXPLORER</div>
+        <div class="explorer-controls">
+          <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search constituency...">
+          <select class="filter-select" id="filterDistrict">
+            <option value="">All Districts</option>
+          </select>
+          <select class="filter-select" id="filterParty">
+            <option value="">All Parties</option>
+            <option value="DMK">DMK</option>
+            <option value="AIADMK">AIADMK</option>
+            <option value="TVK">TVK</option>
+            <option value="BJP">BJP</option>
+            <option value="INC">INC</option>
+            <option value="PMK">PMK</option>
+            <option value="VCK">VCK</option>
+          </select>
+          <select class="filter-select" id="filterCat">
+            <option value="">All Categories</option>
+            <option value="SAFE">SAFE</option>
+            <option value="BATTLE">BATTLE</option>
+            <option value="UPSET">UPSET</option>
+          </select>
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:16px" id="resultCount">Showing all 234
+          constituencies</div>
+        <div class="const-grid" id="constGrid"></div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="analytics">
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title"><i class="fas fa-chart-line"></i> HISTORICAL VOTE SHARE TRENDS (2006–2026)</div>
+        <div style="height:350px"><canvas id="histVoteChart"></canvas></div>
+      </div>
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="card-title"><i class="fas fa-chart-bar"></i> SEAT TALLY BY ELECTION</div>
+          <div style="height:300px"><canvas id="histSeatsChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fas fa-balance-scale"></i> CASTE-COMMUNITY RADAR</div>
+          <div style="height:300px"><canvas id="casteChart"></canvas></div>
+        </div>
+      </div>
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="card-title"><i class="fas fa-thermometer-half"></i> ANTI-INCUMBENCY INDEX</div>
+          <div style="height:260px"><canvas id="antiChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="fas fa-share-alt"></i> SOCIAL SENTIMENT PULSE</div>
+          <div id="sentimentBars" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PREDICTION -->
+    <section id="prediction">
+      <div class="hero" style="margin-bottom:32px;padding:40px">
+        <div class="hero-content">
+          <div class="hero-eyebrow">AI PREDICTION ENGINE</div>
+          <div class="hero-title" style="font-size:clamp(1.5rem,3vw,2.5rem)">INTERACTIVE <span
+              class="yr">SCENARIO</span> MODELER</div>
+          <div class="hero-tamil">கணிப்பு இயந்திரம் — சரிசெய்யக்கூடிய மாறிகள்</div>
+        </div>
+      </div>
+      <div class="pred-grid">
+        <div>
+          <div class="card">
+            <div class="card-title"><i class="fas fa-sliders-h"></i> ADJUST POLITICAL VARIABLES</div>
+            <div id="sliders"></div>
+            <div class="scenario-cards">
+              <div class="scenario bull">
+                <div class="scenario-label">BULL CASE</div>
+                <div class="scenario-val" id="bullVal">146</div>
+                <div class="scenario-label" style="margin-top:4px">DMK+</div>
+              </div>
+              <div class="scenario base">
+                <div class="scenario-label">BASE CASE</div>
+                <div class="scenario-val" id="baseVal">124</div>
+                <div class="scenario-label" style="margin-top:4px">DMK+</div>
+              </div>
+              <div class="scenario bear">
+                <div class="scenario-label">BEAR CASE</div>
+                <div class="scenario-val" id="bearVal">102</div>
+                <div class="scenario-label" style="margin-top:4px">DMK+</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title"><i class="fas fa-circle-notch"></i> LIVE PREDICTION CHART</div>
+            <div style="height:280px"><canvas id="predDonut"></canvas></div>
+            <div style="margin-top:16px">
+              <div class="majority-bar">
+                <div class="majority-fill bg-dmk" id="predBar" style="width:57%"></div>
+                <div class="maj-line"></div>
+                <div class="maj-lbl">118 MAJORITY</div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-secondary)">
+                <span>0</span><span>234</span>
+              </div>
+            </div>
+            <div id="predOutcome" style="margin-top:20px;padding:16px;background:rgba(230,57,70,0.1);
+          border:1px solid rgba(230,57,70,0.2);border-radius:10px;font-size:0.85rem;text-align:center">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- end #app -->
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">TN2026 ELECTION INTELLIGENCE</div>
+      <div class="footer-disc">Predictions are based on historical electoral data, demographic modeling, and simulated
+        analytical scenarios. Not affiliated with the Election Commission of India (ECI) or any political party. For
+        educational and analytical purposes only. TVK seat projections are based on declared candidate performance and
+        ward-level survey models.</div>
+      <div class="footer-badges">
+        <span class="footer-badge">ECI DATA</span>
+        <span class="footer-badge">ADR REPORTS</span>
+        <span class="footer-badge">CENSUS 2011/21</span>
+        <span class="footer-badge">v3.0 DASHBOARD</span>
+        <span class="footer-badge">LOKNITI PSEPHOLOGY</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <div>
+          <div class="hero-tamil" style="font-size:0.85rem" id="modalTamil"></div>
+          <div style="font-family:var(--font-head);font-size:1.2rem" id="modalTitle"></div>
+          <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px" id="modalSub"></div>
+        </div>
+        <button class="close-btn" id="closeModal"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // ═══════════════════════════════════════════════════
+    // DATA — 234 CONSTITUENCIES
+    // Format: [id,nameEN,nameTN,district,zone,type,w21,m21,p26,prob26,cat]
+    // ═══════════════════════════════════════════════════
+    const C = [
+      [1, "Thiruvottiyur", "திருவொற்றியூர்", "Thiruvallur", "North TN", "GEN", "DMK", 18234, "DMK", 76, "SAFE"],
+      [2, "Dr.Radhakrishnan Nagar", "டாக்டர்.ராதாகிருஷ்ணன் நகர்", "Chennai", "North TN", "SC", "AIADMK", 3456, "DMK", 54, "BATTLE"],
+      [3, "Perambur", "பெரம்பூர்", "Chennai", "North TN", "GEN", "DMK", 21345, "AIADMK", 82, "SAFE"],
+      [4, "Kolathur", "கொளத்தூர்", "Chennai", "North TN", "GEN", "DMK", 31456, "DMK", 88, "SAFE"],
+      [5, "Villivakkam", "வில்லிவாக்கம்", "Chennai", "North TN", "GEN", "DMK", 18670, "DMK", 77, "SAFE"],
+      [6, "Thiru Vi Ka Nagar", "திரு.வி.க.நகர்", "Chennai", "North TN", "SC", "DMK", 23450, "DMK", 83, "SAFE"],
+      [7, "Egmore", "எழும்பூர்", "Chennai", "North TN", "GEN", "DMK", 8760, "DMK", 65, "SAFE"],
+      [8, "Harbour", "துறைமுகம்", "Chennai", "North TN", "GEN", "DMK", 13450, "AIADMK", 73, "SAFE"],
+      [9, "Chepauk-Thiruvallikeni", "சேப்பாக்கம்-திருவல்லிக்கேணி", "Chennai", "North TN", "GEN", "DMK", 16780, "TVK", 76, "SAFE"],
+      [10, "Royapuram", "ராயபுரம்", "Chennai", "North TN", "GEN", "DMK", 19870, "AIADMK", 79, "SAFE"],
+      [11, "Thousand Lights", "ஆயிரம் விளக்கு", "Chennai", "North TN", "GEN", "INC", 9870, "AIADMK", 62, "BATTLE"],
+      [12, "Anna Nagar", "அண்ணா நகர்", "Chennai", "North TN", "GEN", "AIADMK", 2340, "DMK", 52, "BATTLE"],
+      [13, "Virugambakkam", "விருகம்பாக்கம்", "Chennai", "North TN", "GEN", "AIADMK", 5670, "AIADMK", 53, "BATTLE"],
+      [14, "Saidapet", "சைதாப்பேட்டை", "Chennai", "North TN", "GEN", "DMK", 12340, "AIADMK", 72, "SAFE"],
+      [15, "Shozhinganallur", "சோழிங்கநல்லூர்", "Chengalpattu", "North TN", "GEN", "DMK", 8970, "TVK", 65, "BATTLE"],
+      [16, "Alandur", "அலன்தூர்", "Chennai", "North TN", "GEN", "DMK", 14560, "DMK", 74, "SAFE"],
+      [17, "Madavaram", "மாடவாரம்", "Thiruvallur", "North TN", "GEN", "DMK", 16780, "DMK", 76, "SAFE"],
+      [18, "Ambattur", "அம்பத்தூர்", "Thiruvallur", "North TN", "GEN", "DMK", 21340, "AIADMK", 80, "SAFE"],
+      [19, "Maduravoyal", "மதுரவாயல்", "Thiruvallur", "North TN", "GEN", "DMK", 18950, "TVK", 78, "SAFE"],
+      [20, "Avadi", "ஆவடி", "Thiruvallur", "North TN", "GEN", "DMK", 22340, "DMK", 81, "SAFE"],
+      [21, "Poonamallee", "பூண்டி-பூனாமல்லி", "Thiruvallur", "North TN", "SC", "DMK", 9876, "AIADMK", 68, "SAFE"],
+      [22, "Sholavaram", "சோளவரம்", "Thiruvallur", "North TN", "GEN", "DMK", 15678, "DMK", 75, "SAFE"],
+      [23, "Gummidipoondi", "கும்மிடிப்பூண்டி", "Thiruvallur", "North TN", "GEN", "DMK", 12450, "DMK", 72, "SAFE"],
+      [24, "Ponneri", "பொன்னேரி", "Thiruvallur", "North TN", "SC", "DMK", 8230, "DMK", 66, "SAFE"],
+      [25, "Tiruttani", "திருத்தணி", "Thiruvallur", "North TN", "GEN", "AIADMK", 4521, "DMK", 52, "BATTLE"],
+      [26, "Thiruvallur", "திருவள்ளூர்", "Thiruvallur", "North TN", "GEN", "DMK", 14560, "DMK", 74, "SAFE"],
+      [27, "Perkadau", "பேர்க்காடு", "Thiruvallur", "North TN", "GEN", "DMK", 7890, "TVK", 64, "SAFE"],
+      [28, "Uthukottai", "உதுக்கோட்டை", "Thiruvallur", "North TN", "GEN", "AIADMK", 6780, "AIADMK", 53, "BATTLE"],
+      [29, "Kadambathur", "கடம்பத்தூர்", "Thiruvallur", "North TN", "SC", "DMK", 11230, "AIADMK", 71, "SAFE"],
+      [30, "Arakkonam", "ஆரக்கோணம்", "Vellore", "North TN", "SC", "DMK", 18790, "DMK", 78, "SAFE"],
+      [31, "Sholingur", "சோலிங்கர்", "Vellore", "North TN", "GEN", "AIADMK", 7890, "TVK", 57, "BATTLE"],
+      [32, "Katpadi", "காட்பாடி", "Vellore", "North TN", "GEN", "DMK", 14560, "AIADMK", 74, "SAFE"],
+      [33, "Vellore", "வேலூர்", "Vellore", "North TN", "GEN", "DMK", 22340, "DMK", 82, "SAFE"],
+      [34, "Anaikattu", "அணைக்கட்டு", "Vellore", "North TN", "GEN", "AIADMK", 5670, "DMK", 53, "BATTLE"],
+      [35, "Kilvaithinankuppam", "கிழவைத்தினன்குப்பம்", "Vellore", "North TN", "SC", "DMK", 9870, "DMK", 67, "SAFE"],
+      [36, "Gudiyatham", "குடியாத்தம்", "Vellore", "North TN", "GEN", "AIADMK", 3450, "DMK", 51, "BATTLE"],
+      [37, "Vaniyambadi", "வாணியம்பாடி", "Tirupattur", "North TN", "GEN", "DMK", 12340, "TVK", 71, "SAFE"],
+      [38, "Ambur", "அம்பூர்", "Tirupattur", "North TN", "GEN", "DMK", 16780, "TVK", 76, "SAFE"],
+      [39, "Jolarpet", "ஜோலார்பேட்டை", "Tirupattur", "North TN", "GEN", "DMK", 8970, "DMK", 65, "SAFE"],
+      [40, "Tirupattur", "திருப்பத்தூர்", "Tirupattur", "North TN", "SC", "AIADMK", 4560, "DMK", 52, "BATTLE"],
+      [41, "Natrampalli", "நத்தம்பள்ளி", "Tirupattur", "North TN", "GEN", "DMK", 11230, "AIADMK", 70, "SAFE"],
+      [42, "Uthangarai", "ஒட்டன்சத்திரம்", "Krishnagiri", "North TN", "ST", "DMK", 9870, "BJP", 67, "SAFE"],
+      [43, "Bargur", "பர்கூர்", "Krishnagiri", "North TN", "GEN", "AIADMK", 7890, "DMK", 55, "BATTLE"],
+      [44, "Krishnagiri", "கிருஷ்ணகிரி", "Krishnagiri", "North TN", "SC", "DMK", 18790, "TVK", 78, "SAFE"],
+      [45, "Veppanahalli", "வேப்பனஹள்ளி", "Krishnagiri", "North TN", "GEN", "DMK", 11230, "TVK", 70, "SAFE"],
+      [46, "Hosur", "ஹோசூர்", "Krishnagiri", "North TN", "GEN", "DMK", 14560, "AIADMK", 74, "SAFE"],
+      [47, "Thalli", "தள்ளி", "Krishnagiri", "North TN", "GEN", "AIADMK", 6780, "DMK", 54, "BATTLE"],
+      [48, "Palacode", "பாலக்கோடு", "Dharmapuri", "North TN", "GEN", "AIADMK", 8970, "DMK", 58, "SAFE"],
+      [49, "Pennagaram", "பென்னாகரம்", "Dharmapuri", "North TN", "GEN", "DMK", 12340, "AIADMK", 71, "SAFE"],
+      [50, "Dharmapuri", "தர்மபுரி", "Dharmapuri", "North TN", "SC", "PMK", 9870, "DMK", 55, "BATTLE"],
+      [51, "Pappireddipatti", "பாப்பிரெட்டிபட்டி", "Dharmapuri", "North TN", "GEN", "AIADMK", 5670, "AIADMK", 53, "BATTLE"],
+      [52, "Harur", "ஹாரூர்", "Dharmapuri", "North TN", "GEN", "DMK", 8970, "DMK", 65, "SAFE"],
+      [53, "Tiruvannamalai", "திருவண்ணாமலை", "Tiruvannamalai", "North TN", "GEN", "DMK", 18790, "OTHERS", 78, "SAFE"],
+      [54, "Kilpennathur", "கீழ்பெண்ணாத்தூர்", "Tiruvannamalai", "North TN", "SC", "DMK", 12340, "DMK", 71, "SAFE"],
+      [55, "Kalasapakkam", "கலசப்பாக்கம்", "Tiruvannamalai", "North TN", "GEN", "AIADMK", 6780, "AIADMK", 54, "BATTLE"],
+      [56, "Polur", "போலூர்", "Tiruvannamalai", "North TN", "GEN", "DMK", 9870, "AIADMK", 67, "SAFE"],
+      [57, "Arni", "ஆரணி", "Tiruvannamalai", "North TN", "GEN", "AIADMK", 7890, "DMK", 55, "BATTLE"],
+      [58, "Cheyyar", "செய்யாறு", "Tiruvannamalai", "North TN", "GEN", "DMK", 11230, "DMK", 70, "SAFE"],
+      [59, "Vandavasi", "வந்தவாசி", "Tiruvannamalai", "North TN", "GEN", "DMK", 14560, "AIADMK", 74, "SAFE"],
+      [60, "Arani", "ஆரணி", "Tiruvannamalai", "North TN", "SC", "PMK", 9870, "AIADMK", 54, "BATTLE"],
+      [61, "Gingee", "செஞ்சி", "Viluppuram", "South TN", "GEN", "DMK", 16780, "AIADMK", 76, "SAFE"],
+      [62, "Mailam", "மைலம்", "Viluppuram", "South TN", "GEN", "DMK", 12340, "DMK", 71, "SAFE"],
+      [63, "Tindivanam", "திண்டிவனம்", "Viluppuram", "South TN", "GEN", "DMK", 18790, "DMK", 78, "SAFE"],
+      [64, "Vanur", "வானூர்", "Viluppuram", "South TN", "SC", "VCK", 9870, "DMK", 62, "SAFE"],
+      [65, "Villupuram", "விழுப்புரம்", "Viluppuram", "South TN", "SC", "DMK", 14560, "TVK", 74, "SAFE"],
+      [66, "Vikravandi", "விக்கிரவாண்டி", "Viluppuram", "South TN", "GEN", "DMK", 11230, "DMK", 70, "SAFE"],
+      [67, "Tirukoilur", "திருக்கோவிலூர்", "Viluppuram", "South TN", "GEN", "AIADMK", 7890, "AIADMK", 55, "BATTLE"],
+      [68, "Rishivandiyam", "ரிஷிவந்தியம்", "Viluppuram", "South TN", "SC", "DMK", 9870, "DMK", 67, "SAFE"],
+      [69, "Sankarapuram", "சங்கராபுரம்", "Viluppuram", "South TN", "GEN", "DMK", 12340, "AIADMK", 71, "SAFE"],
+      [70, "Kallakurichi", "கள்ளக்குறிச்சி", "Kallakurichi", "South TN", "SC", "DMK", 16780, "DMK", 76, "SAFE"],
+      [71, "Ulundurpet", "உழுந்தூர்பேட்டை", "Kallakurichi", "South TN", "GEN", "DMK", 11230, "DMK", 70, "SAFE"],
+      [72, "Tirunavalur", "திருநவலூர்", "Kallakurichi", "South TN", "GEN", "AIADMK", 6780, "DMK", 54, "BATTLE"],
+      [73, "Attur", "ஆத்தூர்", "Salem", "West TN", "SC", "DMK", 18790, "DMK", 78, "SAFE"],
+      [74, "Yercaud", "யேர்காடு", "Salem", "West TN", "ST", "DMK", 9870, "AIADMK", 67, "SAFE"],
+      [75, "Omalur", "ஓமலூர்", "Salem", "West TN", "GEN", "AIADMK", 7890, "AIADMK", 55, "BATTLE"],
+      [76, "Mettur", "மேட்டூர்", "Salem", "West TN", "GEN", "DMK", 14560, "AIADMK", 74, "SAFE"],
+      [77, "Edappadi", "இடப்பாடி", "Salem", "West TN", "GEN", "AIADMK", 8970, "DMK", 62, "SAFE"],
+      [78, "Salem West", "சேலம் மேற்கு", "Salem", "West TN", "GEN", "DMK", 16780, "AIADMK", 76, "SAFE"],
+      [79, "Salem North", "சேலம் வடக்கு", "Salem", "West TN", "GEN", "AIADMK", 3456, "AIADMK", 52, "BATTLE"],
+      [80, "Salem South", "சேலம் தெற்கு", "Salem", "West TN", "GEN", "DMK", 12340, "TVK", 71, "SAFE"],
+      [81, "Veerapandi", "வீரபாண்டி", "Salem", "West TN", "GEN", "AIADMK", 5670, "AIADMK", 53, "BATTLE"],
+      [82, "Rasipuram", "ராசிபுரம்", "Namakkal", "West TN", "GEN", "DMK", 14560, "DMK", 74, "SAFE"],
+      [83, "Senthamangalam", "சேந்தமங்கலம்", "Namakkal", "West TN", "ST", "DMK", 9870, "AIADMK", 67, "SAFE"],
+      [84, "Namakkal", "நாமக்கல்", "Namakkal", "West TN", "GEN", "DMK", 22340, "DMK", 82, "SAFE"],
+      [85, "Paramathi-Velur", "பரமத்தி-வேலூர்", "Namakkal", "West TN", "GEN", "AIADMK", 6780, "AIADMK", 54, "BATTLE"],
+      [86, "Tiruchengode", "திருச்செங்கோடு", "Namakkal", "West TN", "GEN", "DMK", 18790, "DMK", 78, "SAFE"],
+      [87, "Kumarapalayam", "குமாரபாளையம்", "Namakkal", "West TN", "GEN", "DMK", 12340, "DMK", 71, "SAFE"],
+      [88, "Erode", "ஈரோடு", "Erode", "West TN", "GEN", "DMK", 16780, "AIADMK", 76, "SAFE"],
+      [89, "Erode East", "ஈரோடு கிழக்கு", "Erode", "West TN", "GEN", "AIADMK", 4560, "DMK", 53, "BATTLE"],
+      [90, "Modakkurichi", "மோடக்குறிச்சி", "Erode", "West TN", "GEN", "DMK", 11230, "TVK", 70, "SAFE"],
+      [91, "Perundurai", "பெருந்துறை", "Erode", "West TN", "GEN", "AIADMK", 7890, "DMK", 55, "BATTLE"],
+      [92, "Bhavani", "பவானி", "Erode", "West TN", "GEN", "DMK", 14560, "DMK", 74, "SAFE"],
+      [93, "Bhavanisagar", "பவானிசாகர்", "Erode", "West TN", "SC", "DMK", 9870, "AIADMK", 67, "SAFE"],
+      [94, "Gobichettipalayam", "கோபிச்செட்டிபாளையம்", "Erode", "West TN", "GEN", "AIADMK", 5670, "DMK", 53, "BATTLE"],
+      [95, "Anthiyur", "அந்தியூர்", "Erode", "West TN", "GEN", "DMK", 8970, "TVK", 65, "SAFE"],
+      [96, "Avanashi", "அவிநாசி", "Tiruppur", "West TN", "GEN", "DMK", 12340, "AIADMK", 71, "SAFE"],
+      [97, "Tiruppur North", "திருப்பூர் வடக்கு", "Tiruppur", "West TN", "GEN", "DMK", 16780, "DMK", 76, "SAFE"],
+      [98, "Tiruppur South", "திருப்பூர் தெற்கு", "Tiruppur", "West TN", "GEN", "AIADMK", 4560, "DMK", 53, "BATTLE"],
+      [99, "Palladam", "பல்லடம்", "Tiruppur", "West TN", "GEN", "DMK", 11230, "DMK", 70, "SAFE"],
+      [100, "Dharapuram", "தாரபுரம்", "Tiruppur", "West TN", "SC", "PMK", 7890, "DMK", 54, "BATTLE"],
+      [101, "Kangeyam", "காங்கேயம்", "Tiruppur", "West TN", "GEN", "AIADMK", 8970, "DMK", 56, "BATTLE"],
+      [102, "Udumalaipettai", "உடுமலைப்பேட்டை", "Tiruppur", "West TN", "GEN", "DMK", 9870, "AIADMK", 67, "SAFE"],
+      [103, "Madathukulam", "மடத்துக்குளம்", "Tiruppur", "West TN", "GEN", "AIADMK", 6780, "AIADMK", 54, "BATTLE"],
+      [104, "Pollachi", "பொள்ளாச்சி", "Coimbatore", "West TN", "GEN", "DMK", 14560, "DMK", 74, "SAFE"],
+      [105, "Valparai", "வால்பாறை", "Coimbatore", "West TN", "ST", "DMK", 9870, "TVK", 67, "SAFE"],
+      [106, "Sulur", "சூலூர்", "Coimbatore", "West TN", "GEN", "DMK", 18790, "AIADMK", 78, "SAFE"],
+      [107, "Kavundampalayam", "கவுண்டம்பாளையம்", "Coimbatore", "West TN", "GEN", "AIADMK", 5670, "AIADMK", 53, "BATTLE"],
+      [108, "Coimbatore North", "கோயம்புத்தூர் வடக்கு", "Coimbatore", "West TN", "GEN", "BJP", 12340, "DMK", 58, "SAFE"],
+      [109, "Thondamuthur", "தொண்டமுத்தூர்", "Coimbatore", "West TN", "GEN", "DMK", 8970, "DMK", 65, "SAFE"],
+      [110, "Coimbatore South", "கோயம்புத்தூர் தெற்கு", "Coimbatore", "West TN", "GEN", "BJP", 9870, "TVK", 56, "BATTLE"],
+      [111, "Singanallur", "சிங்காநல்லூர்", "Coimbatore", "West TN", "GEN", "DMK", 16780, "DMK", 76, "SAFE"],
+      [112, "Kinathukadavu", "கினத்துக்கடவு", "Coimbatore", "West TN", "GEN", "AIADMK", 4560, "DMK", 52, "BATTLE"],
+      [113, "Mettupalayam", "மேட்டுபாளையம்", "Coimbatore", "West TN", "GEN", "DMK", 11230, "DMK", 70, "SAFE"],
+      [114, "Gudalur", "குடலூர்", "Nilgiris", "West TN", "ST", "DMK", 9870, "DMK", 67, "SAFE"],
+      [115, "Ooty", "உதகமண்டலம்", "Nilgiris", "West TN", "GEN", "DMK", 14560, "TVK", 74, "SAFE"],
+      [116, "Kundah", "குந்தா", "Nilgiris", "West TN", "GEN", "AIADMK", 6780, "DMK", 54, "BATTLE"],
+      [117, "Coonoor", "குன்னூர்", "Nilgiris", "West TN", "GEN", "DMK", 18790, "AIADMK", 78, "SAFE"],
+      [118, "Mettuppalayam", "மேட்டுபாளையம் நீலகிரி", "Nilgiris", "West TN", "GEN", "DMK", 9870, "DMK", 67, "SAFE"],
+      [119, "Palani", "பழனி", "Dindigul", "South TN", "GEN", "DMK", 12340, "DMK", 71, "SAFE"],
+      [120, "Oddanchatram", "ஒட்டன்சத்திரம்", "Dindigul", "South TN", "GEN", "AIADMK", 7890, "DMK", 55, "BATTLE"],
+      [121, "Athoor", "ஆத்தூர்", "Dindigul", "South TN", "SC", "DMK", 9870, "DMK", 67, "SAFE"],
+      [122, "Nilakottai", "நீலக்கோட்டை", "Dindigul", "South TN", "GEN", "DMK", 14560, "DMK", 74, "SAFE"],
+      [123, "Natham", "நத்தம்", "Dindigul", "South TN", "GEN", "AIADMK", 5670, "AIADMK", 53, "BATTLE"],
+      [124, "Dindigul", "திண்டுக்கல்", "Dindigul", "South TN", "GEN", "DMK", 18790, "DMK", 78, "SAFE"],
+      [125, "Vedasandur", "வேதசந்தூர்", "Dindigul", "South TN", "GEN", "DMK", 11230, "DMK", 70, "SAFE"],
+      [126, "Aravakurichi", "அரவக்குறிச்சி", "Karur", "Central TN", "GEN", "DMK", 14560, "DMK", 74, "SAFE"],
+      [127, "Karur", "கரூர்", "Karur", "Central TN", "GEN", "AIADMK", 8970, "DMK", 56, "BATTLE"],
+      [128, "Krishnarayapuram", "கிருஷ்ணராயபுரம்", "Karur", "Central TN", "SC", "DMK", 9870, "AIADMK", 67, "SAFE"],
+      [129, "Kulittalai", "குளித்தலை", "Karur", "Central TN", "GEN", "DMK", 12340, "AIADMK", 71, "SAFE"],
+      [130, "Manapparai", "மணப்பாறை", "Tiruchirappalli", "Central TN", "GEN", "DMK", 16780, "AIADMK", 76, "SAFE"],
+      [131, "Srirangam", "ஸ்ரீரங்கம்", "Tiruchirappalli", "Central TN", "GEN", "DMK", 22340, "DMK", 82, "SAFE"],
+      [132, "Tiruchirappalli East", "திருச்சிராப்பள்ளி கிழக்கு", "Tiruchirappalli", "Central TN", "GEN", "DMK", 18790, "TVK", 78, "SAFE"],
+      [133, "Tiruchirappalli West", "திருச்சிராப்பள்ளி மேற்கு", "Tiruchirappalli", "Central TN", "GEN", "AIADMK", 4560, "AIADMK", 53, "BATTLE"],
+      [134, "Tiruchirappalli North", "திருச்சிராப்பள்ளி வடக்கு", "Tiruchirappalli", "Central TN", "SC", "DMK", 14560, "DMK", 74, "SAFE"],
+      [135, "Thiruverumbur", "திருவெறும்பூர்", "Tiruchirappalli", "Central TN", "GEN", "DMK", 11230, "DMK", 70, "SAFE"],
+      [136, "Lalgudi", "லால்குடி", "Tiruchirappalli", "Central TN", "GEN", "AIADMK", 7890, "AIADMK", 55, "BATTLE"],
+      [137, "Musiri", "முசிறி", "Tiruchirappalli", "Central TN", "GEN", "DMK", 9870, "AIADMK", 67, "SAFE"],
+      [138, "Thuraiyur", "துறையூர்", "Tiruchirappalli", "Central TN", "SC", "AIADMK", 5670, "AIADMK", 53, "BATTLE"],
+      [139, "Perambalur", "பெரம்பலூர்", "Perambalur", "Central TN", "GEN", "DMK", 14560, "AIADMK", 74, "SAFE"],
+      [140, "Kunnam", "குன்னம்", "Perambalur", "Central TN", "GEN", "AIADMK", 7890, "DMK", 55, "BATTLE"],
+      [141, "Alathur", "ஆலத்தூர்", "Perambalur", "Central TN", "SC", "DMK", 9870, "AIADMK", 67, "SAFE"],
+      [142, "Jayankondam", "ஜெயங்கொண்டம்", "Ariyalur", "Central TN", "GEN", "DMK", 14560, "AIADMK", 74, "SAFE"],
+      [143, "Ariyalur", "அரியலூர்", "Ariyalur", "Central TN", "GEN", "AIADMK", 5670, "AIADMK", 53, "BATTLE"],
+      [144, "Sendurai", "செண்டுரை", "Ariyalur", "Central TN", "GEN", "DMK", 11230, "DMK", 70, "SAFE"],
+      [145, "Cuddalore", "கடலூர்", "Cuddalore", "South TN", "GEN", "DMK", 18790, "TVK", 78, "SAFE"],
+      [146, "Virudhachalam", "விருதாசலம்", "Cuddalore", "South TN", "SC", "DMK", 22340, "AIADMK", 82, "SAFE"],
+      [147, "Neyveli", "நெய்வேலி", "Cuddalore", "South TN", "GEN", "DMK", 16780, "TVK", 76, "SAFE"],
+      [148, "Panruti", "பண்ருட்டி", "Cuddalore", "South TN", "GEN", "DMK", 12340, "DMK", 71, "SAFE"],
+      [149, "Chidambaram", "சிதம்பரம்", "Cuddalore", "South TN", "GEN", "AIADMK", 5670, "DMK", 62, "BATTLE"],
+      [150, "Kattumannarkoil", "கட்டுமன்னார்கோவில்", "Cuddalore", "South TN", "SC", "DMK", 14560, "DMK", 74, "SAFE"],
+      [151, "Sirkazhi", "சீர்காழி", "Cuddalore", "South TN", "GEN", "DMK", 11230, "AIADMK", 70, "SAFE"],
+      [152, "Mayiladuthurai", "மயிலாடுதுறை", "Mayiladuthurai", "South TN", "GEN", "DMK", 18790, "TVK", 78, "SAFE"],
+      [153, "Poompuhar", "பூம்புகார்", "Mayiladuthurai", "South TN", "SC", "DMK", 9870, "AIADMK", 67, "SAFE"],
+      [154, "Nagapattinam", "நாகப்பட்டினம்", "Nagapattinam", "South TN", "SC", "DMK", 14560, "DMK", 74, "SAFE"],
+      [155, "Kilvelur", "கீழ்வேளூர்", "Nagapattinam", "South TN", "GEN", "DMK", 11230, "DMK", 70, "SAFE"],
+      [156, "Vedaranyam", "வேதாரண்யம்", "Nagapattinam", "South TN", "GEN", "AIADMK", 7890, "AIADMK", 55, "BATTLE"],
+      [157, "Tiruturaipoondi", "திருதுறைப்பூண்டி", "Nagapattinam", "South TN", "GEN", "DMK", 9870, "DMK", 67, "SAFE"],
+      [158, "Papanasam", "பாபநாசம்", "Thanjavur", "South TN", "GEN", "DMK", 12340, "DMK", 71, "SAFE"],
+      [159, "Thanjavur", "தஞ்சாவூர்", "Thanjavur", "South TN", "GEN", "AIADMK", 5670, "AIADMK", 58, "BATTLE"],
+      [160, "Orathanadu", "ஓரத்தநாடு", "Thanjavur", "South TN", "GEN", "DMK", 14560, "AIADMK", 74, "SAFE"],
+      [161, "Peravurani", "பேராவூரணி", "Thanjavur", "South TN", "GEN", "AIADMK", 7890, "DMK", 55, "BATTLE"],
+      [162, "Madukkur", "மாடுக்கூர்", "Thanjavur", "South TN", "SC", "DMK", 9870, "DMK", 67, "SAFE"],
+      [163, "Pattukkottai", "பட்டுக்கோட்டை", "Thanjavur", "South TN", "GEN", "DMK", 11230, "TVK", 70, "SAFE"],
+      [164, "Kumbakonam", "கும்பகோணம்", "Thanjavur", "South TN", "GEN", "AIADMK", 5670, "AIADMK", 58, "BATTLE"],
+      [165, "Papanasam South", "பாபநாசம் தெற்கு", "Thanjavur", "South TN", "GEN", "DMK", 16780, "DMK", 76, "SAFE"],
+      [166, "Needamangalam", "நீடாமங்கலம்", "Tiruvarur", "South TN", "GEN", "AIADMK", 7890, "DMK", 55, "BATTLE"],
+      [167, "Thiruvarur", "திருவாரூர்", "Tiruvarur", "South TN", "GEN", "DMK", 18790, "TVK", 78, "SAFE"],
+      [168, "Nannilam", "நன்னிலம்", "Tiruvarur", "South TN", "GEN", "DMK", 12340, "DMK", 71, "SAFE"],
+      [169, "Thiruthuraipoondi", "திருத்துறைப்பூண்டி", "Tiruvarur", "South TN", "GEN", "DMK", 14560, "TVK", 74, "SAFE"],
+      [170, "Aranthangi", "அரந்தாங்கி", "Pudukkottai", "South TN", "GEN", "AIADMK", 6780, "AIADMK", 54, "BATTLE"],
+      [171, "Alangudi", "அழகப்பா", "Pudukkottai", "South TN", "GEN", "DMK", 14560, "AIADMK", 74, "SAFE"],
+      [172, "Viralimalai", "விராலிமலை", "Pudukkottai", "South TN", "GEN", "AIADMK", 8970, "OTHERS", 56, "BATTLE"],
+      [173, "Pudukkottai", "புதுக்கோட்டை", "Pudukkottai", "South TN", "GEN", "DMK", 18790, "DMK", 78, "SAFE"],
+      [174, "Thirumayam", "திருமயம்", "Pudukkottai", "South TN", "GEN", "AIADMK", 5670, "DMK", 53, "BATTLE"],
+      [175, "Ponnamaravathi", "பொன்னமராவதி", "Pudukkottai", "South TN", "SC", "DMK", 11230, "TVK", 70, "SAFE"],
+      [176, "Karaikudi", "காரைக்குடி", "Sivaganga", "South TN", "GEN", "AIADMK", 8970, "AIADMK", 56, "BATTLE"],
+      [177, "Manamadurai", "மாணாமதுரை", "Sivaganga", "South TN", "GEN", "DMK", 12340, "DMK", 71, "SAFE"],
+      [178, "Sivaganga", "சிவகங்கை", "Sivaganga", "South TN", "GEN", "DMK", 16780, "DMK", 76, "SAFE"],
+      [179, "Virudhunagar", "விருதுநகர்", "Virudhunagar", "South TN", "GEN", "DMK", 14560, "DMK", 74, "SAFE"],
+      [180, "Aruppukkottai", "ஆரூப்புக்கோட்டை", "Virudhunagar", "South TN", "SC", "DMK", 18790, "DMK", 78, "SAFE"],
+      [181, "Rajapalayam", "இராஜபாளையம்", "Virudhunagar", "South TN", "GEN", "AIADMK", 6780, "DMK", 54, "BATTLE"],
+      [182, "Srivilliputtur", "ஸ்ரீவில்லிபுத்தூர்", "Virudhunagar", "South TN", "SC", "DMK", 11230, "DMK", 70, "SAFE"],
+      [183, "Sattur", "சாத்தூர்", "Virudhunagar", "South TN", "GEN", "DMK", 14560, "DMK", 74, "SAFE"],
+      [184, "Sivakasi", "சிவகாசி", "Virudhunagar", "South TN", "GEN", "DMK", 18790, "DMK", 78, "SAFE"],
+      [185, "Madurai East", "மதுரை கிழக்கு", "Madurai", "South TN", "GEN", "DMK", 22340, "DMK", 82, "SAFE"],
+      [186, "Madurai West", "மதுரை மேற்கு", "Madurai", "South TN", "GEN", "AIADMK", 5670, "TVK", 50, "UPSET"],
+      [187, "Madurai North", "மதுரை வடக்கு", "Madurai", "South TN", "SC", "DMK", 18790, "DMK", 78, "SAFE"],
+      [188, "Madurai South", "மதுரை தெற்கு", "Madurai", "South TN", "GEN", "DMK", 14560, "DMK", 74, "SAFE"],
+      [189, "Madurai Central", "மதுரை மத்தியம்", "Madurai", "South TN", "GEN", "DMK", 16780, "AIADMK", 76, "SAFE"],
+      [190, "Sholavandan", "சோழவந்தான்", "Madurai", "South TN", "GEN", "AIADMK", 7890, "TVK", 55, "BATTLE"],
+      [191, "Thirparankundram", "திருப்பரண்குன்றம்", "Madurai", "South TN", "SC", "DMK", 11230, "DMK", 70, "SAFE"],
+      [192, "Melur", "மேலூர்", "Madurai", "South TN", "GEN", "DMK", 9870, "DMK", 67, "SAFE"],
+      [193, "Usilampatti", "உசிலம்பட்டி", "Madurai", "South TN", "GEN", "AIADMK", 5670, "DMK", 50, "UPSET"],
+      [194, "Andipatti", "ஆண்டிப்பட்டி", "Theni", "South TN", "GEN", "AIADMK", 8970, "DMK", 56, "BATTLE"],
+      [195, "Periyakulam", "பெரியகுளம்", "Theni", "South TN", "GEN", "DMK", 14560, "AIADMK", 74, "SAFE"],
+      [196, "Bodinayakanur", "போடிநாயக்கனூர்", "Theni", "South TN", "GEN", "AIADMK", 6780, "DMK", 54, "BATTLE"],
+      [197, "Cumbum", "கம்பம்", "Theni", "South TN", "GEN", "AIADMK", 9870, "DMK", 58, "SAFE"],
+      [198, "Paramakudi", "பரமக்குடி", "Ramanathapuram", "South TN", "SC", "DMK", 16780, "AIADMK", 76, "SAFE"],
+      [199, "Tiruvadanai", "திருவாடானை", "Ramanathapuram", "South TN", "GEN", "AIADMK", 7890, "AIADMK", 55, "BATTLE"],
+      [200, "Ramanathapuram", "இராமநாதபுரம்", "Ramanathapuram", "South TN", "GEN", "DMK", 12340, "DMK", 71, "SAFE"],
+      [201, "Mudhukulathur", "முதுகுளத்தூர்", "Ramanathapuram", "South TN", "GEN", "DMK", 14560, "AIADMK", 74, "SAFE"],
+      [202, "Villathikulam", "வில்லத்திகுளம்", "Thoothukudi", "South TN", "GEN", "AIADMK", 5670, "DMK", 53, "BATTLE"],
+      [203, "Thoothukudi", "தூத்துக்குடி", "Thoothukudi", "South TN", "GEN", "DMK", 18790, "AIADMK", 78, "SAFE"],
+      [204, "Tiruchendur", "திருச்செந்தூர்", "Thoothukudi", "South TN", "GEN", "AIADMK", 8970, "TVK", 56, "BATTLE"],
+      [205, "Srivaikuntam", "ஸ்ரீவைகுண்டம்", "Thoothukudi", "South TN", "GEN", "DMK", 14560, "DMK", 74, "SAFE"],
+      [206, "Ottapidaram", "ஓட்டப்பிடாரம்", "Thoothukudi", "South TN", "SC", "DMK", 11230, "AIADMK", 70, "SAFE"],
+      [207, "Palayamkottai", "பாளையங்கோட்டை", "Tirunelveli", "South TN", "GEN", "DMK", 16780, "DMK", 76, "SAFE"],
+      [208, "Nanguneri", "நாங்குநேரி", "Tirunelveli", "South TN", "SC", "DMK", 12340, "DMK", 71, "SAFE"],
+      [209, "Radhapuram", "இராதாபுரம்", "Tirunelveli", "South TN", "GEN", "DMK", 14560, "DMK", 74, "SAFE"],
+      [210, "Tirunelveli", "திருநெல்வேலி", "Tirunelveli", "South TN", "GEN", "DMK", 22340, "TVK", 82, "SAFE"],
+      [211, "Ambasamudram", "அம்பாசமுத்திரம்", "Tirunelveli", "South TN", "GEN", "AIADMK", 6780, "TVK", 54, "BATTLE"],
+      [212, "Alangulam", "ஆலங்குளம்", "Tirunelveli", "South TN", "SC", "DMK", 9870, "TVK", 67, "SAFE"],
+      [213, "Tenkasi", "தென்காசி", "Tenkasi", "South TN", "GEN", "DMK", 16780, "DMK", 76, "SAFE"],
+      [214, "Sankarankovil", "சங்கரன்கோவில்", "Tenkasi", "South TN", "GEN", "AIADMK", 7890, "DMK", 55, "BATTLE"],
+      [215, "Vasudevanallur", "வாசுதேவநல்லூர்", "Tenkasi", "South TN", "SC", "DMK", 11230, "DMK", 70, "SAFE"],
+      [216, "Shencottai", "செங்கோட்டை", "Tenkasi", "South TN", "GEN", "DMK", 13450, "AIADMK", 73, "SAFE"],
+      [217, "Vilavancode", "விளவங்கோடு", "Kanyakumari", "South TN", "GEN", "DMK", 18790, "DMK", 78, "SAFE"],
+      [218, "Killiyoor", "கிள்ளியூர்", "Kanyakumari", "South TN", "GEN", "INC", 14560, "AIADMK", 68, "SAFE"],
+      [219, "Nagercoil", "நாகர்கோவில்", "Kanyakumari", "South TN", "GEN", "DMK", 16780, "DMK", 76, "SAFE"],
+      [220, "Colachel", "கொல்லங்கோடு", "Kanyakumari", "South TN", "GEN", "INC", 12340, "DMK", 65, "SAFE"],
+      [221, "Padmanabhapuram", "பத்மனாபபுரம்", "Kanyakumari", "South TN", "GEN", "INC", 11230, "AIADMK", 63, "SAFE"],
+      [222, "Rajakkamangalam", "இராஜக்காமங்கலம்", "Kanyakumari", "South TN", "GEN", "DMK", 9870, "TVK", 67, "SAFE"],
+      [223, "Madurantakam", "மதுராந்தகம்", "Chengalpattu", "North TN", "GEN", "AIADMK", 5670, "DMK", 53, "BATTLE"],
+      [224, "Uthiramerur", "உதிரமேரூர்", "Chengalpattu", "North TN", "GEN", "AIADMK", 7890, "DMK", 55, "BATTLE"],
+      [225, "Tambaram", "தாம்பரம்", "Chengalpattu", "North TN", "GEN", "DMK", 18790, "AIADMK", 78, "SAFE"],
+      [226, "Pallavaram", "பல்லாவரம்", "Chengalpattu", "North TN", "GEN", "DMK", 16780, "DMK", 76, "SAFE"],
+      [227, "Sriperumbudur", "ஸ்ரீபெரும்புதூர்", "Kancheepuram", "North TN", "GEN", "DMK", 22340, "DMK", 82, "SAFE"],
+      [228, "Kancheepuram", "காஞ்சிபுரம்", "Kancheepuram", "North TN", "SC", "DMK", 14560, "AIADMK", 74, "SAFE"],
+      [229, "Alandur South", "அலன்தூர் தெற்கு", "Chengalpattu", "North TN", "GEN", "DMK", 12340, "AIADMK", 50, "UPSET"],
+      [230, "Walajabad", "வாலாஜாபாட்", "Kancheepuram", "North TN", "GEN", "AIADMK", 6780, "AIADMK", 54, "BATTLE"],
+      [231, "Thiruporur", "திருப்போரூர்", "Chengalpattu", "North TN", "GEN", "DMK", 11230, "DMK", 70, "SAFE"],
+      [232, "Cheyyur", "செய்யூர்", "Chengalpattu", "North TN", "SC", "DMK", 9870, "TVK", 67, "SAFE"],
+      [233, "Uttiramerur", "உத்திரமேரூர்", "Chengalpattu", "North TN", "GEN", "AIADMK", 8970, "AIADMK", 49, "UPSET"],
+      [234, "Maraimalai Nagar", "மரைமலைநகர்", "Chengalpattu", "North TN", "GEN", "DMK", 16780, "DMK", 76, "SAFE"]
+    ];
+
+    // Party Meta
+    const P = {
+      DMK: { c: "#E63946", n: "Dravida Munnetra Kazhagam", l: "M.K. Stalin" },
+      AIADMK: { c: "#2EC4B6", n: "All India Anna DMK", l: "Edappadi K. Palaniswami" },
+      TVK: { c: "#A855F7", n: "Tamilaga Vettri Kazhagam", l: "Vijay" },
+      BJP: { c: "#FF6B35", n: "Bharatiya Janata Party", l: "K. Annamalai" },
+      INC: { c: "#19A7CE", n: "Indian National Congress", l: "K. Selvaperunthagai" },
+      PMK: { c: "#FACC15", n: "Pattali Makkal Katchi", l: "Anbumani Ramadoss" },
+      VCK: { c: "#60A5FA", n: "Viduthalai Chiruthaigal Katchi", l: "Thol. Thirumavalavan" },
+      BATTLE: { c: "#EAB308", n: "Battle Seat", l: "Contested" },
+      OTHERS: { c: "#94A3B8", n: "Others", l: "Various" }
+    };
+
+    // Historical Data
+    const H = {
+      years: [2006, 2011, 2016, 2021, 2026],
+      DMK: [26.5, 22.4, 31.6, 37.0, 38.5],
+      AIADMK: [23.1, 38.4, 40.8, 33.3, 29.2],
+      BJP: [3.2, 2.1, 2.8, 3.7, 11.5],
+      TVK: [0, 0, 0, 0, 8.5],
+      INC: [8.2, 7.4, 6.8, 6.2, 5.8],
+      PMK: [5.1, 5.5, 4.9, 3.8, 4.2],
+      seats: {
+        DMK: [96, 23, 89, 133, 122],
+        AIADMK: [61, 150, 134, 66, 62],
+        BJP: [0, 0, 0, 4, 4],
+        TVK: [0, 0, 0, 0, 12],
+        INC: [34, 5, 8, 18, 14],
+        PMK: [5, 3, 4, 5, 8]
+      }
+    };
+
+    // Exit Polls
+    const EP = [
+      { agency: "Vikatan", dmk: 155, aiadmk: 60, tvk: 14, bjp: 2, others: 3 },
+      { agency: "P-Marq", dmk: 127, aiadmk: 93, tvk: 11, bjp: 0, others: 3 },
+      { agency: "Matrize", dmk: 127, aiadmk: 93, tvk: 11, bjp: 0, others: 3 },
+      { agency: "People's Pulse", dmk: 135, aiadmk: 72, tvk: 21, bjp: 3, others: 3 },
+      { agency: "Today's Chanakya", dmk: 125, aiadmk: 45, tvk: 63, bjp: 0, others: 1 },
+      { agency: "Axis MyIndia", dmk: 101, aiadmk: 27, tvk: 105, bjp: 0, others: 1 },
+      { agency: "JVC–Times Now", dmk: 85, aiadmk: 137, tvk: 11, bjp: 0, others: 1 },
+      { agency: "Political Lab", dmk: 137, aiadmk: 70, tvk: 17, bjp: 7, others: 3 }
+    ];
+
+    // ═══════════════════════════════════════════════════
+    // THREE.JS BACKGROUND
+    // ═══════════════════════════════════════════════════
+    function initThree() {
+      const canvas = document.getElementById('bg3d');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 0, 30);
+
+      // Ambient + point lights
+      scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+      const l1 = new THREE.PointLight(0xE63946, 2, 60); l1.position.set(-10, 15, 10); scene.add(l1);
+      const l2 = new THREE.PointLight(0x2EC4B6, 1.5, 60); l2.position.set(15, -10, 5); scene.add(l2);
+      const l3 = new THREE.PointLight(0xA855F7, 1, 40); l3.position.set(0, 0, 20); scene.add(l3);
+
+      // Particle field
+      const pGeo = new THREE.BufferGeometry();
+      const N = 1800, pos = new Float32Array(N * 3), clrs = new Float32Array(N * 3);
+      const pCols = [new THREE.Color(0xE63946), new THREE.Color(0x2EC4B6), new THREE.Color(0xA855F7), new THREE.Color(0xFF6B35)];
+      for (let i = 0; i < N; i++) {
+        const r = 20 + Math.random() * 30, theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1);
+        pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        pos[i * 3 + 2] = r * Math.cos(phi);
+        const c = pCols[Math.floor(Math.random() * pCols.length)];
+        clrs[i * 3] = c.r; clrs[i * 3 + 1] = c.g; clrs[i * 3 + 2] = c.b;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      pGeo.setAttribute('color', new THREE.BufferAttribute(clrs, 3));
+      const pMat = new THREE.PointsMaterial({ size: 0.12, vertexColors: true, transparent: true, opacity: 0.7 });
+      scene.add(new THREE.Points(pGeo, pMat));
+
+      // Floating polyhedra
+      const shapes = [];
+      const geos = [
+        new THREE.IcosahedronGeometry(1.2, 0),
+        new THREE.OctahedronGeometry(1, 0),
+        new THREE.TetrahedronGeometry(1.3, 0),
+        new THREE.DodecahedronGeometry(1, 0)
+      ];
+      const shapeCols = [0xE63946, 0x2EC4B6, 0xA855F7, 0xFF6B35, 0xFACC15, 0x60A5FA];
+      for (let i = 0; i < 12; i++) {
+        const g = geos[i % geos.length];
+        const m = new THREE.MeshPhongMaterial({
+          color: shapeCols[i % shapeCols.length], wireframe: true, transparent: true, opacity: 0.25
+        });
+        const mesh = new THREE.Mesh(g, m);
+        mesh.position.set((Math.random() - 0.5) * 40, (Math.random() - 0.5) * 30, (Math.random() - 0.5) * 10 - 5);
+        mesh.userData = {
+          rx: (Math.random() - 0.5) * 0.008, ry: (Math.random() - 0.5) * 0.012,
+          oy: mesh.position.y, t: Math.random() * Math.PI * 2
+        };
+        scene.add(mesh); shapes.push(mesh);
+      }
+
+      // Central sphere (DNA/globe style)
+      const sphereGeo = new THREE.SphereGeometry(4, 32, 32);
+      const sphereMat = new THREE.MeshPhongMaterial({
+        color: 0xE63946, wireframe: true, transparent: true, opacity: 0.07
+      });
+      const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+      scene.add(sphere);
+
+      let t = 0;
+      function animate() {
+        requestAnimationFrame(animate);
+        t += 0.005;
+        sphere.rotation.y = t * 0.3; sphere.rotation.x = t * 0.1;
+        shapes.forEach(s => {
+          s.rotation.x += s.userData.rx;
+          s.rotation.y += s.userData.ry;
+          s.position.y = s.userData.oy + Math.sin(t + s.userData.t) * 1.5;
+        });
+        camera.position.x = Math.sin(t * 0.1) * 3;
+        camera.position.y = Math.cos(t * 0.08) * 2;
+        camera.lookAt(0, 0, 0);
+        l1.position.x = Math.sin(t * 0.5) * 15;
+        l1.position.y = Math.cos(t * 0.4) * 12;
+        renderer.render(scene, camera);
+      }
+      animate();
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    // ═══════════════════════════════════════════════════
+    // UTILITIES
+    // ═══════════════════════════════════════════════════
+    function getPartyColor(p) { return P[p] ? P[p].c : P.OTHERS.c }
+    function countByField(arr, fi) {
+      const m = {}; arr.forEach(c => { const v = c[fi]; m[v] = (m[v] || 0) + 1; }); return m;
+    }
+    function countup(el) {
+      const target = +el.dataset.count, suffix = el.dataset.suffix || '';
+      let start = 0; const dur = 1500; const step = dur / 60;
+      const inc = target / 60;
+      const timer = setInterval(() => {
+        start = Math.min(start + inc, target);
+        el.textContent = Math.floor(start) + (start >= target ? suffix : '');
+        if (start >= target) clearInterval(timer);
+      }, step);
+    }
+    const chartInstances = {};
+    function destroyChart(id) { if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; } }
+    function mkChart(id, config) {
+      destroyChart(id);
+      const c = new Chart(document.getElementById(id).getContext('2d'), config);
+      chartInstances[id] = c; return c;
+    }
+
+    // ═══════════════════════════════════════════════════
+    // COUNTDOWN
+    // ═══════════════════════════════════════════════════
+    function renderCountdown() {
+      const target = new Date('2026-05-04T08:00:00+05:30');
+      const cdEl = document.getElementById('countdown');
+      function getLabels() {
+        const t = translations[currentLang] || translations.en;
+        return { d: t.cdDays, h: t.cdHrs, m: t.cdMin, s: t.cdSec, lbl: t.resultLabel };
+      }
+      function update() {
+        const now = new Date(), diff = target - now;
+        const lb = getLabels();
+        if (diff < 0) {
+          cdEl.parentElement.querySelector('.cd-header')?.remove();
+          cdEl.innerHTML = `<div class="cd-done">🗳️ RESULT DAY IS HERE! — முடிவு நாள் வந்துவிட்டது!</div>`;
+          return;
+        }
+        // Ensure header exists
+        let header = cdEl.parentElement.querySelector('.cd-header');
+        if (!header) { header = document.createElement('div'); header.className = 'cd-header'; cdEl.parentElement.insertBefore(header, cdEl); }
+        header.textContent = '⏱ ' + lb.lbl;
+        const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000),
+          m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+        cdEl.innerHTML = `${cd(d, lb.d)}${cd(h, lb.h)}${cd(m, lb.m)}${cd(s, lb.s)}`;
+      }
+      function cd(n, l) { return `<div class="cd-box"><div class="cd-num">${String(n).padStart(2, '0')}</div><div class="cd-lbl">${l}</div></div>`; }
+      update(); setInterval(update, 1000);
+    }
+
+    // ═══════════════════════════════════════════════════
+    // DASHBOARD CHARTS
+    // ═══════════════════════════════════════════════════
+    function renderDonut() {
+      const pred26 = countByField(C, 8);
+      const parties = ['DMK', 'AIADMK', 'TVK', 'BJP', 'INC', 'PMK', 'VCK'];
+      const data = [], colors = [], labels = [];
+      parties.forEach(p => {
+        const v = pred26[p] || 0; if (v > 0) { data.push(v); colors.push(getPartyColor(p)); labels.push(p); }
+      });
+      const other = 234 - data.reduce((a, b) => a + b, 0);
+      if (other > 0) { data.push(other); colors.push('#94A3B8'); labels.push('Others'); }
+
+      mkChart('donutChart', {
+        type: 'doughnut', data: { labels, datasets: [{ data, backgroundColor: colors, borderColor: '#030712', borderWidth: 3, hoverOffset: 12 }] },
+        options: { cutout: '70%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: d => `${d.label}: ${d.raw} seats (${(d.raw / 234 * 100).toFixed(1)}%)` } } }, animation: { animateRotate: true, duration: 1200 } }
+      });
+
+      const leg = document.getElementById('donutLegend');
+      leg.innerHTML = labels.map((l, i) => `<div class="legend-item"><div class="legend-dot" style="background:${colors[i]}"></div><span style="color:${colors[i]};font-family:var(--font-head);font-size:0.75rem">${l}</span><span style="color:var(--text-secondary);font-size:0.8rem;margin-left:4px">${data[i]}</span></div>`).join('');
+    }
+
+    function renderAlliance() {
+      const bar = document.getElementById('allianceBar');
+      const alliances = [
+        { name: 'DMK ALLIANCE', seats: 124, color: '#E63946' },
+        { name: 'AIADMK ALLIANCE', seats: 75, color: '#2EC4B6' },
+        { name: 'TVK', seats: 32, color: '#A855F7' },
+        { name: 'BJP', seats: 1, color: '#FF6B35' },
+        { name: 'OTHERS', seats: 2, color: '#94A3B8' }
+      ];
+      bar.innerHTML = alliances.map(a => {
+        const pct = (a.seats / 234 * 100).toFixed(1);
+        return `<div class="alliance-segment" style="width:${pct}%;background:${a.color};color:white" title="${a.name}: ${a.seats}">${a.seats}</div>`;
+      }).join('');
+      document.getElementById('allianceLegend').innerHTML = alliances.map(a =>
+        `<div class="legend-item"><div class="legend-dot" style="background:${a.color}"></div><span style="font-size:0.78rem;letter-spacing:1px">${a.name}</span><span style="color:var(--text-secondary);margin-left:6px;font-family:var(--font-head)">${a.seats}</span></div>`
+      ).join('');
+    }
+
+    function renderVoteShareBar() {
+      mkChart('voteShareBar', {
+        type: 'bar',
+        data: {
+          labels: ['DMK', 'AIADMK', 'BJP', 'TVK', 'INC', 'PMK'],
+          datasets: [
+            { label: '2021 Actual', data: [37.0, 33.3, 3.7, 0, 6.2, 3.8], backgroundColor: 'rgba(230,57,70,0.5)', borderColor: '#E63946', borderWidth: 2 },
+            { label: '2026 Projected', data: [38.5, 29.2, 11.5, 8.5, 5.8, 4.2], backgroundColor: 'rgba(46,196,182,0.5)', borderColor: '#2EC4B6', borderWidth: 2 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94A3B8', font: { size: 10 } } }, x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 10 } } } }, plugins: { legend: { labels: { color: '#94A3B8', font: { size: 10 } } } } }
+      });
+    }
+
+    function renderZoneChart() {
+      const zones = ['North TN', 'South TN', 'West TN', 'Central TN'];
+      const parties = ['DMK', 'AIADMK', 'TVK'];
+      const zoneData = {};
+      zones.forEach(z => { zoneData[z] = { DMK: 0, AIADMK: 0, TVK: 0, BJP: 0, others: 0 }; });
+      C.forEach(c => {
+        const z = c[4], p = c[8];
+        if (zoneData[z]) { if (zoneData[z][p] !== undefined) zoneData[z][p]++; else zoneData[z].others++; }
+      });
+      mkChart('zoneChart', {
+        type: 'bar',
+        data: {
+          labels: zones, datasets: [
+            { label: 'DMK', data: zones.map(z => zoneData[z].DMK), backgroundColor: 'rgba(230,57,70,0.8)' },
+            { label: 'AIADMK', data: zones.map(z => zoneData[z].AIADMK), backgroundColor: 'rgba(46,196,182,0.8)' },
+            { label: 'TVK', data: zones.map(z => zoneData[z].TVK), backgroundColor: 'rgba(168,85,247,0.8)' },
+            { label: 'BJP', data: zones.map(z => zoneData[z].BJP), backgroundColor: 'rgba(255,107,53,0.8)' },
+            { label: 'Others', data: zones.map(z => zoneData[z].others), backgroundColor: 'rgba(148,163,184,0.6)' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, grid: { display: false }, ticks: { color: '#94A3B8' } }, y: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94A3B8' } } }, plugins: { legend: { labels: { color: '#94A3B8', font: { size: 10 } } } } }
+      });
+    }
+
+    function renderExitPolls() {
+      const el = document.getElementById('exitPolls');
+
+      const polls = [
+        { agency: "Vikatan", dmk: "148–162", aiadmk: "52–68", tvk: "10–18", others: "0–6", verdict: "DMK comfortable", vc: "var(--safe)" },
+        { agency: "P-Marq", dmk: "122–132", aiadmk: "87–100", tvk: "10–12", others: "0–5", verdict: "DMK tight", vc: "var(--battle)" },
+        { agency: "Matrize", dmk: "122–132", aiadmk: "87–100", tvk: "10–12", others: "0–5", verdict: "DMK tight", vc: "var(--battle)" },
+        { agency: "People's Pulse", dmk: "125–145", aiadmk: "65–80", tvk: "18–24", others: "0–6", verdict: "DMK clear", vc: "var(--safe)" },
+        { agency: "Today's Chanakya", dmk: "120–130", aiadmk: "40–50", tvk: "58–68", others: "0–6", verdict: "TVK 2nd", vc: "var(--tvk)" },
+        { agency: "Axis MyIndia", dmk: "92–110", aiadmk: "22–32", tvk: "98–120", others: "0–6", verdict: "TVK upset", vc: "var(--upset)" },
+        { agency: "JVC–Times Now", dmk: "75–95", aiadmk: "128–147", tvk: "8–15", others: "0–6", verdict: "AIADMK comeback", vc: "var(--aiadmk)" },
+        { agency: "Political Lab", dmk: "135–140", aiadmk: "65–75", tvk: "15–20", others: "0–6", verdict: "DMK retains", vc: "var(--safe)" }
+      ];
+
+      let html = `<div style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:16px;text-align:center">All major pollsters released after 23 April 2026 polling</div>`;
+
+      html += `<table style="width:100%;border-collapse:collapse;font-size:0.8rem;text-align:center">
+    <thead>
+      <tr style="border-bottom:1px solid var(--glass-border);color:var(--text-secondary);font-family:var(--font-head);font-size:0.75rem">
+        <th style="padding:10px 4px;text-align:left">POLLSTER</th>
+        <th style="padding:10px 4px;color:var(--dmk)">DMK+</th>
+        <th style="padding:10px 4px;color:var(--aiadmk)">ADMK+</th>
+        <th style="padding:10px 4px;color:var(--tvk)">TVK</th>
+        <th style="padding:10px 4px">OTH</th>
+        <th style="padding:10px 4px;text-align:right">VERDICT</th>
+      </tr>
+    </thead>
+    <tbody>`;
+
+      html += polls.map((p, i) => {
+        return `<tr style="border-bottom:1px solid rgba(255,255,255,0.03);background:${i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.02)'}">
+      <td style="padding:12px 4px;text-align:left;font-weight:600">${p.agency}</td>
+      <td style="padding:12px 4px;font-family:var(--font-head);color:var(--dmk)">${p.dmk}</td>
+      <td style="padding:12px 4px;font-family:var(--font-head);color:var(--aiadmk)">${p.aiadmk}</td>
+      <td style="padding:12px 4px;font-family:var(--font-head);color:var(--tvk)">${p.tvk}</td>
+      <td style="padding:12px 4px;color:var(--text-secondary)">${p.others}</td>
+      <td style="padding:12px 4px;text-align:right;color:${p.vc};font-size:0.75rem;letter-spacing:0.5px">${p.verdict}</td>
+    </tr>`;
+      }).join('');
+
+      html += `</tbody></table>`;
+      el.innerHTML = html;
+    }
+
+    // ═══════════════════════════════════════════════════
+    // SEAT MAP
+    // ═══════════════════════════════════════════════════
+    let currentFilter = 'ALL';
+    function renderSeatMap(filter = 'ALL') {
+      currentFilter = filter;
+      const grid = document.getElementById('seatGrid');
+      grid.innerHTML = '';
+      const tip = document.getElementById('seatTip');
+
+      // Parliament layout sorting (Group by party/alliance)
+      const pOrder = { 'DMK': 1, 'INC': 2, 'VCK': 3, 'PMK': 4, 'TVK': 5, 'OTHERS': 6, 'BJP': 7, 'AIADMK': 8 };
+      const sortedC = [...C].sort((a, b) => (pOrder[a[8]] || 99) - (pOrder[b[8]] || 99));
+
+      const rowCounts = [20, 28, 36, 44, 50, 56];
+      let seatIndex = 0;
+
+      sortedC.forEach(c => {
+        const pred = c[8], cat = c[10];
+        const color = getPartyColor(pred);
+        let visible = filter === 'ALL' || (filter === 'BATTLE' && cat === 'BATTLE') || (filter === 'SAFE' && cat === 'SAFE') || (filter === 'UPSET' && cat === 'UPSET') || filter === pred;
+        const cell = document.createElement('div');
+        cell.className = 'seat-cell';
+
+        // Calculate parliamentary position
+        let row = 0, countSoFar = 0;
+        while (row < 5 && seatIndex >= countSoFar + rowCounts[row]) {
+          countSoFar += rowCounts[row];
+          row++;
+        }
+        const i = seatIndex - countSoFar;
+        const N = rowCounts[row];
+        const R_h = 0.35 + row * 0.13; // Radius relative to height (35% to 100%)
+        const angle = Math.PI - (i * Math.PI / (N - 1 || 1));
+        const x = 50 + 50 * R_h * Math.cos(angle);
+        const y = 100 - R_h * 100 * Math.sin(angle);
+
+        cell.style.left = x + '%';
+        cell.style.top = y + '%';
+
+        cell.style.background = visible ? color : 'rgba(255,255,255,0.04)';
+        cell.style.opacity = visible ? '1' : '0.15';
+        cell.style.color = color;
+        cell.dataset.id = c[0];
+        grid.appendChild(cell);
+        seatIndex++;
+
+        cell.addEventListener('mouseenter', e => {
+          tip.style.display = 'block';
+          tip.innerHTML = `<div class="tt-name">${c[1]}</div><div class="tt-tamil">${c[2]}</div>
+        <div class="tt-row"><span class="tt-label">District</span><span>${c[3]}</span></div>
+        <div class="tt-row"><span class="tt-label">2021 Winner</span><span style="color:${getPartyColor(c[6])}">${c[6]}</span></div>
+        <div class="tt-row"><span class="tt-label">2026 Pred.</span><span style="color:${getPartyColor(pred)}">${pred}</span></div>
+        <div class="tt-row"><span class="tt-label">Probability</span><span>${c[9]}%</span></div>
+        <div style="margin-top:6px"><span class="cat-badge cat-${cat}">${cat}</span></div>`;
+        });
+        cell.addEventListener('mousemove', e => {
+          tip.style.left = Math.min(e.clientX + 10, window.innerWidth - 230) + 'px';
+          tip.style.top = Math.min(e.clientY + 10, window.innerHeight - 200) + 'px';
+        });
+        cell.addEventListener('mouseleave', () => tip.style.display = 'none');
+        cell.addEventListener('click', () => openModal(c[0] - 1));
+      });
+    }
+
+    function renderDistrictChart() {
+      const dists = {};
+      C.forEach(c => {
+        const d = c[3];
+        if (!dists[d]) dists[d] = { DMK: 0, AIADMK: 0, TVK: 0, BJP: 0, others: 0 };
+        const p = c[8];
+        if (dists[d][p] !== undefined) dists[d][p]++; else dists[d].others++;
+      });
+      const labels = Object.keys(dists).slice(0, 15);
+      mkChart('districtChart', {
+        type: 'bar',
+        data: {
+          labels, datasets: [
+            { label: 'DMK', data: labels.map(d => dists[d].DMK || 0), backgroundColor: '#E63946' },
+            { label: 'AIADMK', data: labels.map(d => dists[d].AIADMK || 0), backgroundColor: '#2EC4B6' },
+            { label: 'TVK', data: labels.map(d => dists[d].TVK || 0), backgroundColor: '#A855F7' },
+            { label: 'Others', data: labels.map(d => (dists[d].BJP || 0) + (dists[d].others || 0)), backgroundColor: '#94A3B8' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+          scales: { x: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94A3B8', font: { size: 9 } } }, y: { stacked: true, grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 8 } } } },
+          plugins: { legend: { labels: { color: '#94A3B8', font: { size: 9 } } } }
+        }
+      });
+
+      const cats = countByField(C, 10);
+      mkChart('catChart', {
+        type: 'doughnut', data: {
+          labels: Object.keys(cats),
+          datasets: [{ data: Object.values(cats), backgroundColor: ['#22C55E', '#EAB308', '#EF4444'], borderColor: '#030712', borderWidth: 3 }]
+        },
+        options: { plugins: { legend: { labels: { color: '#94A3B8' } } } }
+      });
+    }
+
+    // ═══════════════════════════════════════════════════
+    // EXPLORER
+    // ═══════════════════════════════════════════════════
+    let explorerPage = 1; const PER_PAGE = 24;
+    let filteredC = [...C];
+
+    function populateFilters() {
+      const districts = [...new Set(C.map(c => c[3]))].sort();
+      const sel = document.getElementById('filterDistrict');
+      districts.forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; sel.appendChild(o); });
+    }
+
+    function filterConstituencies() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const dist = document.getElementById('filterDistrict').value;
+      const party = document.getElementById('filterParty').value;
+      const cat = document.getElementById('filterCat').value;
+      filteredC = C.filter(c => {
+        if (q && !c[1].toLowerCase().includes(q) && !c[2].includes(q) && !c[3].toLowerCase().includes(q)) return false;
+        if (dist && c[3] !== dist) return false;
+        if (party && c[8] !== party) return false;
+        if (cat && c[10] !== cat) return false;
+        return true;
+      });
+      explorerPage = 1;
+      document.getElementById('resultCount').textContent = `Showing ${filteredC.length} of 234 constituencies`;
+      renderConstGrid();
+    }
+
+    function renderConstGrid() {
+      const start = (explorerPage - 1) * PER_PAGE, end = start + PER_PAGE;
+      const page = filteredC.slice(start, end);
+      const grid = document.getElementById('constGrid');
+      grid.innerHTML = page.map(c => {
+        const pc = getPartyColor(c[8]);
+        return `<div class="const-card" onclick="openModal(${c[0] - 1})">
+      <div class="party-bar" style="background:${pc}"></div>
+      <div class="const-card-name">${c[1]}</div>
+      <div class="const-card-tamil">${c[2]}</div>
+      <div class="const-card-meta">
+        <span style="font-size:0.75rem;color:var(--text-secondary)">${c[3]} · ${c[5]}</span>
+        <span class="cat-badge cat-${c[10]}">${c[10]}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-family:var(--font-head);color:${pc};font-size:0.9rem">${c[8]}</div>
+        <div style="font-size:0.8rem;color:var(--text-secondary)">${c[9]}% <span style="font-size:0.65rem;letter-spacing:1px">PROB</span></div>
+      </div>
+      <div class="prob-bar"><div class="prob-fill" style="width:${c[9]}%;background:${pc}"></div></div>
+    </div>`;
+      }).join('');
+
+      // Pagination
+      const total = Math.ceil(filteredC.length / PER_PAGE);
+      const pag = document.getElementById('pagination');
+      pag.innerHTML = '';
+      for (let i = 1; i <= Math.min(total, 10); i++) {
+        const btn = document.createElement('button');
+        btn.className = 'page-btn' + (i === explorerPage ? ' active' : '');
+        btn.textContent = i;
+        btn.addEventListener('click', () => { explorerPage = i; renderConstGrid(); });
+        pag.appendChild(btn);
+      }
+    }
+
+    // ═══════════════════════════════════════════════════
+    // ANALYTICS CHARTS
+    // ═══════════════════════════════════════════════════
+    function renderAnalytics() {
+      const parties = ['DMK', 'AIADMK', 'BJP', 'TVK', 'INC', 'PMK'];
+      const colors = ['#E63946', '#2EC4B6', '#FF6B35', '#A855F7', '#19A7CE', '#FACC15'];
+
+      mkChart('histVoteChart', {
+        type: 'line',
+        data: {
+          labels: H.years, datasets: parties.map((p, i) => ({
+            label: p, data: H[p], borderColor: colors[i], backgroundColor: colors[i] + '22',
+            fill: true, tension: 0.4, pointRadius: 5, pointHoverRadius: 8, borderWidth: 2.5
+          }))
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94A3B8', callback: v => v + '%' }, min: 0 },
+            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94A3B8' } }
+          },
+          plugins: { legend: { labels: { color: '#94A3B8', font: { size: 10 } } }, tooltip: { callbacks: { label: d => `${d.dataset.label}: ${d.raw}%` } } }
+        }
+      });
+
+      mkChart('histSeatsChart', {
+        type: 'bar',
+        data: {
+          labels: H.years, datasets: parties.map((p, i) => ({
+            label: p, data: H.seats[p], backgroundColor: colors[i] + 'CC', borderColor: colors[i], borderWidth: 2
+          }))
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94A3B8' } }, x: { grid: { display: false }, ticks: { color: '#94A3B8' } } },
+          plugins: { legend: { labels: { color: '#94A3B8', font: { size: 10 } } } }
+        }
+      });
+
+      // Caste Radar
+      mkChart('casteChart', {
+        type: 'radar',
+        data: {
+          labels: ['OBC', 'SC/ST', 'Thevar', 'Gounder', 'Nadar', 'Mudaliar', 'Brahmin', 'Muslim'],
+          datasets: [
+            { label: 'DMK Strength', data: [85, 90, 45, 70, 60, 50, 30, 75], backgroundColor: 'rgba(230,57,70,0.2)', borderColor: '#E63946', pointBackgroundColor: '#E63946' },
+            { label: 'AIADMK Strength', data: [65, 50, 80, 55, 70, 75, 60, 45], backgroundColor: 'rgba(46,196,182,0.2)', borderColor: '#2EC4B6', pointBackgroundColor: '#2EC4B6' },
+            { label: 'TVK Potential', data: [40, 60, 30, 35, 25, 20, 10, 50], backgroundColor: 'rgba(168,85,247,0.15)', borderColor: '#A855F7', pointBackgroundColor: '#A855F7' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { r: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#94A3B8', backdropColor: 'transparent' }, pointLabels: { color: '#94A3B8', font: { size: 9 } } } },
+          plugins: { legend: { labels: { color: '#94A3B8', font: { size: 10 } } } }
+        }
+      });
+
+      // Anti-incumbency gauge
+      mkChart('antiChart', {
+        type: 'doughnut',
+        data: {
+          labels: ['Anti-DMK', 'Neutral', 'Pro-DMK'],
+          datasets: [{ data: [28, 35, 37], backgroundColor: ['#EF4444', '#EAB308', '#22C55E'], borderColor: '#030712', borderWidth: 3 }]
+        },
+        options: { cutout: '65%', plugins: { legend: { labels: { color: '#94A3B8' } } } }
+      });
+
+      // Social sentiment
+      const sents = [
+        { topic: 'MK Stalin Approval', dmk: 62, aiadmk: 38 },
+        { topic: 'Welfare Schemes Impact', dmk: 74, aiadmk: 26 },
+        { topic: 'TVK Hype Factor', val: 68, color: '#A855F7' },
+        { topic: 'AIADMK Recoverability', val: 42, color: '#2EC4B6' },
+        { topic: 'BJP Modi Factor', val: 55, color: '#FF6B35' },
+        { topic: 'Anti-Incumbency Level', val: 31, color: '#EF4444' }
+      ];
+      document.getElementById('sentimentBars').innerHTML = sents.map(s => `
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.8rem">
+        <span style="color:var(--text-secondary)">${s.topic}</span>
+        ${s.dmk ? `<span style="color:var(--dmk)">${s.dmk}%</span>` : `<span style="color:${s.color}">${s.val}%</span>`}
+      </div>
+      <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden">
+        ${s.dmk ? `<div style="width:${s.dmk}%;background:linear-gradient(90deg,var(--dmk),var(--aiadmk));height:100%"></div>`
+          : `<div style="width:${s.val}%;background:${s.color};height:100%"></div>`}
+      </div>
+    </div>`).join('');
+    }
+
+    // ═══════════════════════════════════════════════════
+    // PREDICTION ENGINE
+    // ═══════════════════════════════════════════════════
+    const sliderConfigs = [
+      { id: 'sAnti', label: 'Anti-Incumbency', min: 0, max: 10, val: 4, hint: 'Higher = More anti-DMK sentiment' },
+      { id: 'sTvk', label: 'TVK Vote Cut (DMK)', min: 0, max: 15, val: 5, hint: 'How many seats TVK takes from DMK' },
+      { id: 'sAiadmk', label: 'AIADMK Recovery', min: 0, max: 10, val: 3, hint: 'AIADMK organizational strength' },
+      { id: 'sTurnout', label: 'Voter Turnout %', min: 60, max: 80, val: 72, hint: 'Higher turnout favors DMK' },
+      { id: 'sWelfare', label: 'Welfare Satisfaction', min: 0, max: 10, val: 7, hint: 'Perception of DMK welfare delivery' }
+    ];
+
+    function calcPrediction() {
+      const vals = {};
+      sliderConfigs.forEach(s => { vals[s.id] = +document.getElementById(s.id).value; });
+      const base = 124;
+      const delta =
+        vals.sAnti * (-0.6) +
+        vals.sTvk * (-1.5) +
+        vals.sAiadmk * (0.4) +
+        (vals.sTurnout - 65) * (0.5) +
+        vals.sWelfare * (0.3);
+      const dmk = Math.max(90, Math.min(160, Math.round(base + delta)));
+      const aiadmk = Math.max(40, Math.min(100, Math.round(75 - delta * 0.5)));
+      const tvk = Math.min(110, Math.round(32 + vals.sTvk * 2.4));
+      const rest = 234 - dmk - aiadmk - tvk;
+
+      destroyChart('predDonut');
+      chartInstances['predDonut'] = new Chart(document.getElementById('predDonut').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['DMK+', 'AIADMK+', 'TVK', 'BJP+Others'],
+          datasets: [{ data: [dmk, aiadmk, tvk, Math.max(0, rest)], backgroundColor: ['#E63946', '#2EC4B6', '#A855F7', '#94A3B8'], borderColor: '#080d1c', borderWidth: 3, hoverOffset: 8 }]
+        },
+        options: { cutout: '65%', animation: { duration: 400 }, plugins: { legend: { labels: { color: '#94A3B8', font: { size: 10 } } } } }
+      });
+
+      document.getElementById('predBar').style.width = (dmk / 234 * 100) + '%';
+      const win = dmk >= 118 ? '✅ DMK+ MAJORITY GOVERNMENT' : '⚠️ HUNG ASSEMBLY — COALITION LIKELY';
+      const col = dmk >= 118 ? 'var(--safe)' : 'var(--battle)';
+      document.getElementById('predOutcome').innerHTML = `<span style="font-family:var(--font-head);font-size:1rem;color:${col}">${win}</span><br><span style="color:var(--text-secondary);font-size:0.8rem;margin-top:8px;display:block">DMK+: ${dmk} | AIADMK+: ${aiadmk} | TVK: ${tvk} | Others: ${Math.max(0, rest)}</span>`;
+
+      document.getElementById('baseVal').textContent = dmk;
+      document.getElementById('bullVal').textContent = Math.min(160, dmk + 14);
+      document.getElementById('bearVal').textContent = Math.max(90, dmk - 22);
+    }
+
+    function renderSliders() {
+      const cont = document.getElementById('sliders');
+      cont.innerHTML = sliderConfigs.map(s => `
+    <div class="slider-group">
+      <div class="slider-label">
+        <span class="slider-name">${s.label}</span>
+        <span class="slider-val" id="${s.id}Val">${s.val}</span>
+      </div>
+      <input type="range" id="${s.id}" min="${s.min}" max="${s.max}" value="${s.val}">
+      <div style="font-size:0.7rem;color:var(--text-secondary);margin-top:4px">${s.hint}</div>
+    </div>`).join('');
+      sliderConfigs.forEach(s => {
+        document.getElementById(s.id).addEventListener('input', function () {
+          document.getElementById(s.id + 'Val').textContent = this.value;
+          calcPrediction();
+        });
+      });
+      calcPrediction();
+    }
+
+    // ═══════════════════════════════════════════════════
+    // MODAL
+    // ═══════════════════════════════════════════════════
+    function openModal(idx) {
+      const c = C[idx];
+      if (!c) return;
+      const pred = c[8], pred21 = c[6];
+      document.getElementById('modalTamil').textContent = c[2];
+      document.getElementById('modalTitle').textContent = `${c[1]} — Constituency #${c[0]}`;
+      document.getElementById('modalSub').innerHTML = `${c[3]} District · ${c[4]} · Type: ${c[5]} · <span class="cat-badge cat-${c[10]}">${c[10]}</span>`;
+
+      const body = document.getElementById('modalBody');
+      body.innerHTML = `
+    <div class="modal-stat-grid">
+      <div class="modal-stat">
+        <div class="modal-stat-val" style="color:${getPartyColor(pred21)}">${pred21}</div>
+        <div class="modal-stat-lbl">2021 WINNER</div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-val" style="color:${getPartyColor(pred)}">${pred}</div>
+        <div class="modal-stat-lbl">2026 PREDICTION</div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-val" style="color:${c[10] === 'SAFE' ? 'var(--safe)' : c[10] === 'BATTLE' ? 'var(--battle)' : 'var(--upset)'}">${c[9]}%</div>
+        <div class="modal-stat-lbl">WIN PROBABILITY</div>
+      </div>
+    </div>
+    <div style="margin:16px 0">
+      <div style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:8px;letter-spacing:2px">VOTE PROBABILITY BAR</div>
+      <div class="prob-bar" style="height:10px"><div class="prob-fill" style="width:${c[9]}%;background:${getPartyColor(pred)}"></div></div>
+    </div>
+    <div class="section-sub">PREDICTED PARTY DETAILS</div>
+    <div style="background:rgba(255,255,255,0.03);border:1px solid var(--glass-border);border-radius:10px;padding:16px;margin-bottom:16px">
+      <div style="font-family:var(--font-head);color:${getPartyColor(pred)};font-size:1.1rem;margin-bottom:4px">${P[pred] ? P[pred].n : pred}</div>
+      <div style="font-size:0.82rem;color:var(--text-secondary)">${P[pred] ? 'State President: ' + P[pred].l : ''}</div>
+    </div>
+    <div class="section-sub">HISTORICAL WINNERS (ESTIMATED)</div>
+    <table class="hist-table">
+      <thead><tr><th>YEAR</th><th>WINNER PARTY</th><th>MARGIN</th></tr></thead>
+      <tbody>
+        <tr><td>2021</td><td style="color:${getPartyColor(pred21)}">${pred21}</td><td>${c[7].toLocaleString()}</td></tr>
+        <tr><td>2016</td><td style="color:${getPartyColor(c[6] === 'DMK' ? 'AIADMK' : 'DMK')}">${c[6] === 'DMK' ? 'AIADMK' : 'DMK'}</td><td>~${Math.floor(c[7] * 0.6).toLocaleString()}</td></tr>
+        <tr><td>2011</td><td style="color:${getPartyColor('AIADMK')}">AIADMK</td><td>~${Math.floor(c[7] * 0.9).toLocaleString()}</td></tr>
+        <tr><td>2006</td><td style="color:${getPartyColor('DMK')}">DMK</td><td>~${Math.floor(c[7] * 0.7).toLocaleString()}</td></tr>
+        <tr><td style="color:var(--dmk);font-family:var(--font-head)">2026 PRED</td><td style="color:${getPartyColor(pred)}">${pred}</td><td style="color:${getPartyColor(pred)}">est. ~${Math.floor(c[7] * 0.8).toLocaleString()}</td></tr>
+      </tbody>
+    </table>
+    <div class="section-sub" style="margin-top:20px">KEY FACTORS</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${['Welfare schemes', 'Caste dynamics', 'Urban-rural split', 'Youth vote', 'Anti-incumbency'].map(f => `<span style="padding:4px 12px;border-radius:20px;border:1px solid var(--glass-border);font-size:0.72rem;color:var(--text-secondary)">${f}</span>`).join('')}
+    </div>`;
+
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target === document.getElementById('modalOverlay')) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // ═══════════════════════════════════════════════════
+    // ROUTER
+    // ═══════════════════════════════════════════════════
+    const sections = ['dashboard', 'seatmap', 'explorer', 'analytics', 'prediction'];
+    let chartsRendered = {};
+
+    function navigate(id) {
+      sections.forEach(s => {
+        document.getElementById(s).classList.toggle('active', s === id);
+      });
+      document.querySelectorAll('.nav-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.section === id);
+      });
+      // Lazy render charts
+      if (id === 'seatmap' && !chartsRendered.seatmap) { renderSeatMap(); renderDistrictChart(); chartsRendered.seatmap = true; }
+      if (id === 'analytics' && !chartsRendered.analytics) { renderAnalytics(); chartsRendered.analytics = true; }
+      if (id === 'prediction' && !chartsRendered.prediction) { renderSliders(); chartsRendered.prediction = true; }
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(t => {
+      t.addEventListener('click', () => navigate(t.dataset.section));
+    });
+
+    document.getElementById('mapControls').addEventListener('click', e => {
+      if (e.target.classList.contains('map-btn')) {
+        document.querySelectorAll('.map-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        renderSeatMap(e.target.dataset.filter);
+      }
+    });
+
+    // Explorer events
+    ['searchInput', 'filterDistrict', 'filterParty', 'filterCat'].forEach(id => {
+      document.getElementById(id).addEventListener('input', filterConstituencies);
+      document.getElementById(id).addEventListener('change', filterConstituencies);
+    });
+
+    // ═══════════════════════════════════════════════════
+    // COUNT-UP OBSERVER
+    // ═══════════════════════════════════════════════════
+    const obsOpts = { threshold: 0.3 };
+    const countObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('[data-count]').forEach(el => { if (!el.dataset.counted) { el.dataset.counted = '1'; countup(el); } });
+        }
+      });
+    }, obsOpts);
+    document.querySelectorAll('.hero,.kpi-grid').forEach(el => countObserver.observe(el));
+
+    // ═══════════════════════════════════════════════════
+    // INIT
+    // ═══════════════════════════════════════════════════
+    function init() {
+      initThree();
+      renderCountdown();
+      renderDonut();
+      renderAlliance();
+      renderVoteShareBar();
+      renderZoneChart();
+      renderExitPolls();
+      populateFilters();
+      renderConstGrid();
+      navigate('dashboard');
+
+      setTimeout(() => {
+        const loader = document.getElementById('loader');
+        loader.style.opacity = '0';
+        setTimeout(() => loader.style.display = 'none', 500);
+      }, 1600);
+    }
+
+    window.addEventListener('load', init);
+
+    // ═══════════════════════════════════════════════════
+    // THEME TOGGLE (DARK / LIGHT)
+    // ═══════════════════════════════════════════════════
+    const themeBtn = document.getElementById('themeBtn');
+    let currentTheme = localStorage.getItem('tn2026-theme') || 'dark';
+    function applyTheme(t) {
+      currentTheme = t;
+      document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : '');
+      themeBtn.innerHTML = t === 'light' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+      localStorage.setItem('tn2026-theme', t);
+      // Update bg3d opacity for light mode
+      const bg3d = document.getElementById('bg3d');
+      if (bg3d) bg3d.style.opacity = t === 'light' ? '0.15' : '0.7';
+      // Re-render charts with updated colors if already rendered
+      if (chartsRendered.analytics) { chartsRendered.analytics = false; renderAnalytics(); chartsRendered.analytics = true; }
+      if (chartsRendered.seatmap) { chartsRendered.seatmap = false; renderDistrictChart(); chartsRendered.seatmap = true; }
+    }
+    applyTheme(currentTheme);
+    themeBtn.addEventListener('click', () => applyTheme(currentTheme === 'dark' ? 'light' : 'dark'));
+
+    // ═══════════════════════════════════════════════════
+    // HAMBURGER MENU (MOBILE)
+    // ═══════════════════════════════════════════════════
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamburgerBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('open');
+      hamburgerBtn.innerHTML = mobileMenu.classList.contains('open') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+    });
+    mobileMenu.querySelectorAll('.nav-tab').forEach(t => {
+      t.addEventListener('click', () => {
+        navigate(t.dataset.section);
+        mobileMenu.classList.remove('open');
+        hamburgerBtn.innerHTML = '<i class="fas fa-bars"></i>';
+        // sync active state
+        mobileMenu.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        t.classList.add('active');
+      });
+    });
+
+    // ═══════════════════════════════════════════════════
+    // TAMIL / ENGLISH TRANSLATION
+    // ═══════════════════════════════════════════════════
+    const translations = {
+      en: {
+        navDash: '<i class="fas fa-chart-pie"></i> DASHBOARD',
+        navSeat: '<i class="fas fa-th"></i> SEAT MAP',
+        navExplorer: '<i class="fas fa-search"></i> THOGUTHI',
+        navAnalytics: '<i class="fas fa-chart-line"></i> ANALYTICS',
+        navPred: '<i class="fas fa-brain"></i> PREDICTION',
+        heroEyebrow: 'ASSEMBLY ELECTION INTELLIGENCE',
+        heroTamil: 'தமிழ்நாடு சட்டமன்றத் தேர்தல் கணிப்பு',
+        lblTotalSeats: 'TOTAL SEATS', lblMajority: 'MAJORITY MARK', lblDistricts: 'DISTRICTS', lblMajorParties: 'MAJOR PARTIES',
+        dmkPred: 'DMK PREDICTED', aiadmkPred: 'AIADMK PREDICTED', tvkPred: 'TVK PREDICTED',
+        bjpPred: 'BJP PREDICTED', pmkPred: 'PMK PREDICTED', othersPred: 'OTHERS / INC / VCK',
+        seatDistTitle: '<i class="fas fa-circle-notch"></i> PROJECTED SEAT DISTRIBUTION',
+        allianceTitle: '<i class="fas fa-layer-group"></i> ALLIANCE STRENGTH',
+        zoneTitle: '<i class="fas fa-map-marked-alt"></i> ZONE-WISE SEAT PROJECTION',
+        exitPollTitle: '<i class="fas fa-trophy"></i> EXIT POLL AGGREGATOR',
+        seatMapTitle: '<i class="fas fa-th"></i> INTERACTIVE SEAT MAP — 234 CONSTITUENCIES',
+        explorerTitle: '<i class="fas fa-search"></i> CONSTITUENCY EXPLORER',
+        searchPlaceholder: '🔍 Search constituency...',
+        allDistricts: 'All Districts', allParties: 'All Parties', allCategories: 'All Categories',
+        cdDays: 'DAYS', cdHrs: 'HRS', cdMin: 'MIN', cdSec: 'SEC',
+        resultLabel: 'RESULT DAY COUNTDOWN',
+        langBtnText: 'தமிழ்',
+        badgeLive: '⚡ LIVE INTEL',
+        predEyebrow: 'AI PREDICTION ENGINE',
+        predTitle: 'INTERACTIVE <span class="yr">SCENARIO</span> MODELER',
+        predTamil: 'கணிப்பு இயந்திரம் — சரிசெய்யக்கூடிய மாறிகள்',
+        adjustVars: '<i class="fas fa-sliders-h"></i> ADJUST POLITICAL VARIABLES',
+        livePredChart: '<i class="fas fa-circle-notch"></i> LIVE PREDICTION CHART',
+        bullCase: 'BULL CASE', baseCase: 'BASE CASE', bearCase: 'BEAR CASE',
+        footerDisc: 'Predictions are based on historical electoral data, demographic modeling, and simulated analytical scenarios. Not affiliated with the Election Commission of India (ECI) or any political party. For educational and analytical purposes only.',
+        histTitle: '<i class="fas fa-chart-line"></i> HISTORICAL VOTE SHARE TRENDS (2006–2026)',
+        seatTallyTitle: '<i class="fas fa-chart-bar"></i> SEAT TALLY BY ELECTION',
+        casteTitle: '<i class="fas fa-balance-scale"></i> CASTE-COMMUNITY RADAR',
+        antiTitle: '<i class="fas fa-thermometer-half"></i> ANTI-INCUMBENCY INDEX',
+        sentimentTitle: '<i class="fas fa-share-alt"></i> SOCIAL SENTIMENT PULSE',
+        distChartTitle: '<i class="fas fa-chart-bar"></i> DISTRICT-WISE DMK SEATS',
+        catChartTitle: '<i class="fas fa-chart-pie"></i> CATEGORY BREAKDOWN'
+      },
+      ta: {
+        navDash: '<i class="fas fa-chart-pie"></i> முகப்பு',
+        navSeat: '<i class="fas fa-th"></i> இடங்கள்',
+        navExplorer: '<i class="fas fa-search"></i> தொகுதி',
+        navAnalytics: '<i class="fas fa-chart-line"></i> பகுப்பாய்வு',
+        navPred: '<i class="fas fa-brain"></i> கணிப்பு',
+        heroEyebrow: 'சட்டமன்றத் தேர்தல் அறிவுத்திறன்',
+        heroTamil: 'தமிழ்நாடு சட்டமன்றத் தேர்தல் 2026 — முழுமையான பகுப்பாய்வு',
+        lblTotalSeats: 'மொத்த இடங்கள்', lblMajority: 'பெரும்பான்மை', lblDistricts: 'மாவட்டங்கள்', lblMajorParties: 'முக்கிய கட்சிகள்',
+        dmkPred: 'திமுக கணிப்பு', aiadmkPred: 'அதிமுக கணிப்பு', tvkPred: 'தவக கணிப்பு',
+        bjpPred: 'பாஜக கணிப்பு', pmkPred: 'பாமக கணிப்பு', othersPred: 'மற்றவர்கள் / காங்கிரஸ் / விசிக',
+        seatDistTitle: '<i class="fas fa-circle-notch"></i> கணிக்கப்பட்ட இடப் பகிர்வு',
+        allianceTitle: '<i class="fas fa-layer-group"></i> கூட்டணி வலிமை',
+        zoneTitle: '<i class="fas fa-map-marked-alt"></i> வலயவாரி இடக் கணிப்பு',
+        exitPollTitle: '<i class="fas fa-trophy"></i> வெளிநடப்பு கருத்துக்கணிப்பு',
+        seatMapTitle: '<i class="fas fa-th"></i> ஊடாடும் இட வரைபடம் — 234 தொகுதிகள்',
+        explorerTitle: '<i class="fas fa-search"></i> தொகுதி ஆராய்வு',
+        searchPlaceholder: '🔍 தொகுதி தேடுக...',
+        allDistricts: 'அனைத்து மாவட்டங்கள்', allParties: 'அனைத்து கட்சிகள்', allCategories: 'அனைத்து வகைகள்',
+        cdDays: 'நாள்', cdHrs: 'மணி', cdMin: 'நிமி', cdSec: 'வினா',
+        resultLabel: 'முடிவு நாள் நேரம்',
+        langBtnText: 'ENG',
+        badgeLive: '⚡ நேரடி',
+        predEyebrow: 'AI கணிப்பு இயந்திரம்',
+        predTitle: 'ஊடாடும் <span class="yr">சூழ்நிலை</span> மாதிரி',
+        predTamil: 'கணிப்பு இயந்திரம் — சரிசெய்யக்கூடிய அரசியல் மாறிகள்',
+        adjustVars: '<i class="fas fa-sliders-h"></i> அரசியல் மாறிகளை சரிசெய்',
+        livePredChart: '<i class="fas fa-circle-notch"></i> நேரடி கணிப்பு விளக்கப்படம்',
+        bullCase: 'சிறந்த நிலை', baseCase: 'அடிப்படை', bearCase: 'மோசமான நிலை',
+        footerDisc: 'கணிப்புகள் வரலாற்றுத் தேர்தல் தரவுகள், மக்கள்தொகைக் கணிப்பு மற்றும் உருவகப்படுத்தப்பட்ட பகுப்பாய்வு காட்சிகளை அடிப்படையாகக் கொண்டவை. இந்தியத் தேர்தல் ஆணையம் அல்லது எந்த அரசியல் கட்சியுடனும் தொடர்பில்லை.',
+        histTitle: '<i class="fas fa-chart-line"></i> வரலாற்று வாக்கு சதவீதம் (2006–2026)',
+        seatTallyTitle: '<i class="fas fa-chart-bar"></i> தேர்தல் வாரி இட எண்ணிக்கை',
+        casteTitle: '<i class="fas fa-balance-scale"></i> சாதி-சமூக ரேடார்',
+        antiTitle: '<i class="fas fa-thermometer-half"></i> ஆட்சி எதிர்ப்பு குறியீடு',
+        sentimentTitle: '<i class="fas fa-share-alt"></i> சமூக உணர்வு துடிப்பு',
+        distChartTitle: '<i class="fas fa-chart-bar"></i> மாவட்டவாரி திமுக இடங்கள்',
+        catChartTitle: '<i class="fas fa-chart-pie"></i> வகை பகுப்பு'
+      }
+    };
+
+    let currentLang = localStorage.getItem('tn2026-lang') || 'en';
+    const langBtn = document.getElementById('langBtn');
+
+    function applyTranslation(lang) {
+      currentLang = lang;
+      localStorage.setItem('tn2026-lang', lang);
+      const t = translations[lang];
+      langBtn.textContent = t.langBtnText;
+
+      // Nav tabs (desktop)
+      const navKeys = ['navDash', 'navSeat', 'navExplorer', 'navAnalytics', 'navPred'];
+      document.querySelectorAll('nav .nav-tabs .nav-tab').forEach((btn, i) => { btn.innerHTML = t[navKeys[i]]; });
+      // Nav tabs (mobile)
+      document.querySelectorAll('#mobileMenu .nav-tab').forEach((btn, i) => { btn.innerHTML = t[navKeys[i]]; });
+
+      // Hero section
+      const heroEyebrow = document.querySelector('.hero-eyebrow');
+      if (heroEyebrow) heroEyebrow.textContent = t.heroEyebrow;
+      const heroTamil = document.querySelector('#dashboard .hero-tamil');
+      if (heroTamil) heroTamil.textContent = t.heroTamil;
+
+      // Hero stat labels
+      const statLabels = document.querySelectorAll('#dashboard .hero-stat-label');
+      const statKeys = ['lblTotalSeats', 'lblMajority', 'lblDistricts', 'lblMajorParties'];
+      statLabels.forEach((el, i) => { if (statKeys[i]) el.textContent = t[statKeys[i]]; });
+
+      // KPI labels
+      const kpiLabels = document.querySelectorAll('#dashboard .kpi-label');
+      const kpiKeys = ['dmkPred', 'aiadmkPred', 'tvkPred', 'bjpPred', 'pmkPred', 'othersPred'];
+      kpiLabels.forEach((el, i) => { if (kpiKeys[i]) el.textContent = t[kpiKeys[i]]; });
+
+      // Card titles in dashboard
+      const dashCards = document.querySelectorAll('#dashboard .card-title');
+      const dashCardKeys = ['seatDistTitle', 'allianceTitle', null, 'zoneTitle', 'exitPollTitle'];
+      dashCards.forEach((el, i) => { if (dashCardKeys[i]) el.innerHTML = dashCardKeys[i] === 'allianceTitle' ? t.allianceTitle : t[dashCardKeys[i]] || el.innerHTML; });
+
+      // Seatmap titles
+      const smCards = document.querySelectorAll('#seatmap .card-title');
+      if (smCards[0]) smCards[0].innerHTML = t.seatMapTitle;
+      if (smCards[1]) smCards[1].innerHTML = t.distChartTitle;
+      if (smCards[2]) smCards[2].innerHTML = t.catChartTitle;
+
+      // Explorer
+      const exCards = document.querySelectorAll('#explorer .card-title');
+      if (exCards[0]) exCards[0].innerHTML = t.explorerTitle;
+      document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+
+      // Analytics titles
+      const anCards = document.querySelectorAll('#analytics .card-title');
+      const anKeys = ['histTitle', 'seatTallyTitle', 'casteTitle', 'antiTitle', 'sentimentTitle'];
+      anCards.forEach((el, i) => { if (anKeys[i]) el.innerHTML = t[anKeys[i]]; });
+
+      // Prediction section
+      const predEyebrow = document.querySelector('#prediction .hero-eyebrow');
+      if (predEyebrow) predEyebrow.textContent = t.predEyebrow;
+      const predTitle = document.querySelector('#prediction .hero-title');
+      if (predTitle) predTitle.innerHTML = t.predTitle;
+      const predTamil = document.querySelector('#prediction .hero-tamil');
+      if (predTamil) predTamil.textContent = t.predTamil;
+      const predCards = document.querySelectorAll('#prediction .card-title');
+      if (predCards[0]) predCards[0].innerHTML = t.adjustVars;
+      if (predCards[1]) predCards[1].innerHTML = t.livePredChart;
+      const scenLabels = document.querySelectorAll('#prediction .scenario-label');
+      if (scenLabels[0]) scenLabels[0].textContent = t.bullCase;
+      if (scenLabels[2]) scenLabels[2].textContent = t.baseCase;
+      if (scenLabels[4]) scenLabels[4].textContent = t.bearCase;
+
+      // Badge
+      const badge = document.querySelector('.badge-live');
+      if (badge) badge.textContent = t.badgeLive;
+
+      // Footer
+      const footerDisc = document.querySelector('.footer-disc');
+      if (footerDisc) footerDisc.textContent = t.footerDisc;
+    }
+
+    langBtn.addEventListener('click', () => {
+      applyTranslation(currentLang === 'en' ? 'ta' : 'en');
+    });
+    // Apply saved language on load
+    if (currentLang === 'ta') applyTranslation('ta');
+
+    // ═══════════════════════════════════════════════════
+    // SERVICE WORKER (OFFLINE)
+    // ═══════════════════════════════════════════════════
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+    const CACHE='tn2026-v1';
+    self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['.']))));
+    self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+  `;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => { });
+    }
+  </script>
+</body>
+
+</html>
